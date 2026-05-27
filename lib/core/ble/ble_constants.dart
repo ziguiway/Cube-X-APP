@@ -14,10 +14,38 @@ class PageIds {
   static const int crypto = 1;
   static const int weather = 2;
   static const int market = 3;
+  static const int expression = 4;
 }
 
 class BleTimeouts {
   static const Duration command = Duration(seconds: 3);
   static const Duration wifiConnectPoll = Duration(seconds: 2);
   static const Duration wifiConnectMax = Duration(seconds: 20);
+}
+
+class MotorDirections {
+  static const forward = 'FWD';
+  static const backward = 'BWD';
+  static const left = 'LEFT';
+  static const right = 'RIGHT';
+  static const stop = 'STOP';
+}
+
+class ExpressionMoods {
+  static const happy = 'happy';
+  static const tired = 'tired';
+  static const angry = 'angry';
+  static const dflt = 'default';
+}
+
+class ExpressionAnims {
+  static const blink = 'blink';
+  static const confused = 'confused';
+  static const laugh = 'laugh';
+}
+
+class EyePositions {
+  static const left = 'e';
+  static const right = 'w';
+  static const dflt = 'default';
 }
