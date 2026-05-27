@@ -1,4 +1,5 @@
 import '../../domain/models/ble_response.dart';
+import '../../domain/models/carousel_config.dart';
 import '../../domain/models/device_status.dart';
 import '../../domain/models/wifi_ap.dart';
 import '../../domain/models/wifi_status.dart';
@@ -48,5 +49,17 @@ class BleCommand {
       BleFail(:final reason) => '失败: $reason',
       BleData(:final payload) => '数据: $payload',
     };
+  }
+
+  static String motor(String direction, int speed) => '$direction:$speed';
+  static String setExpression(String mood) => 'SET_EXPR:$mood';
+  static String triggerAnimation(String anim) => 'EXPR_ANIM:$anim';
+  static String setEyePosition(String pos) => 'EXPR_POS:$pos';
+  static String getCarousel() => 'GET_CAROUSEL';
+  static String sendInfo(String title, String content) => 'INFO:$title,$content';
+
+  static CarouselConfig? parseCarouselConfig(BleResponse response) {
+    if (response is! BleData) return null;
+    return CarouselConfig.fromDataPayload(response.payload);
   }
 }

@@ -1,5 +1,6 @@
 import 'package:cube_x_app/core/ble/ble_command.dart';
 import 'package:cube_x_app/domain/models/ble_response.dart';
+import 'package:cube_x_app/domain/models/carousel_config.dart';
 import 'package:cube_x_app/domain/models/wifi_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -57,5 +58,48 @@ void main() {
 
   test('validate comma in password', () {
     expect(BleCommand.validateWifiCredentials('a', 'b,c'), isNotNull);
+  });
+
+  test('motor forward command', () {
+    expect(BleCommand.motor('FWD', 80), 'FWD:80');
+  });
+
+  test('motor stop command', () {
+    expect(BleCommand.motor('STOP', 0), 'STOP:0');
+  });
+
+  test('set expression command', () {
+    expect(BleCommand.setExpression('happy'), 'SET_EXPR:happy');
+  });
+
+  test('trigger animation command', () {
+    expect(BleCommand.triggerAnimation('blink'), 'EXPR_ANIM:blink');
+  });
+
+  test('set eye position command', () {
+    expect(BleCommand.setEyePosition('e'), 'EXPR_POS:e');
+  });
+
+  test('get carousel command', () {
+    expect(BleCommand.getCarousel(), 'GET_CAROUSEL');
+  });
+
+  test('send info command', () {
+    expect(BleCommand.sendInfo('title', 'content'), 'INFO:title,content');
+  });
+
+  test('parse carousel data rotate', () {
+    final r = BleCommand.parseResponse('DATA:rotate');
+    final c = BleCommand.parseCarouselConfig(r);
+    expect(c, isNotNull);
+    expect(c!.mode, CarouselMode.rotate);
+  });
+
+  test('parse carousel data fixed', () {
+    final r = BleCommand.parseResponse('DATA:fixed,2');
+    final c = BleCommand.parseCarouselConfig(r);
+    expect(c, isNotNull);
+    expect(c!.mode, CarouselMode.fixed);
+    expect(c.fixedPageId, 2);
   });
 }
