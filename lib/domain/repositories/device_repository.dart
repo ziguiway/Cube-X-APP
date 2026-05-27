@@ -1,4 +1,5 @@
 import '../models/ble_response.dart';
+import '../models/carousel_config.dart';
 import '../models/device_status.dart';
 import '../models/scanned_device.dart';
 import '../models/wifi_ap.dart';
@@ -17,4 +18,13 @@ abstract class DeviceRepository {
   Future<WifiStatus> getWifiStatus();
   Future<DeviceStatus?> getDeviceStatus();
   Future<BleResponse> switchPage(int pageId);
+
+  Future<BleResponse> sendMotorCommand(String direction, int speed);
+  Future<BleResponse> stopMotor();
+  Future<BleResponse> setExpression(String mood);
+  Future<BleResponse> triggerAnimation(String anim);
+  Future<BleResponse> setEyePosition(String position);
+  Future<CarouselConfig?> getCarouselConfig();
+  Future<BleResponse> setCarouselMode(String command);
+  Future<BleResponse> sendInfo(String title, String content);
 }

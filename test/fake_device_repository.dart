@@ -1,4 +1,5 @@
 import 'package:cube_x_app/domain/models/ble_response.dart';
+import 'package:cube_x_app/domain/models/carousel_config.dart';
 import 'package:cube_x_app/domain/models/device_status.dart';
 import 'package:cube_x_app/domain/models/scanned_device.dart';
 import 'package:cube_x_app/domain/models/wifi_ap.dart';
@@ -42,4 +43,30 @@ class FakeDeviceRepository implements DeviceRepository {
 
   @override
   Future<BleResponse> switchPage(int pageId) async => const BleOk();
+
+  @override
+  Future<BleResponse> sendMotorCommand(String direction, int speed) async =>
+      const BleOk();
+
+  @override
+  Future<BleResponse> stopMotor() async => const BleOk();
+
+  @override
+  Future<BleResponse> setExpression(String mood) async => const BleOk();
+
+  @override
+  Future<BleResponse> triggerAnimation(String anim) async => const BleOk();
+
+  @override
+  Future<BleResponse> setEyePosition(String position) async => const BleOk();
+
+  @override
+  Future<CarouselConfig?> getCarouselConfig() async => null;
+
+  @override
+  Future<BleResponse> setCarouselMode(String command) async => const BleOk();
+
+  @override
+  Future<BleResponse> sendInfo(String title, String content) async =>
+      const BleOk();
 }

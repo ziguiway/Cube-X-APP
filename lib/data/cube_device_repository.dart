@@ -5,6 +5,7 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import '../core/ble/ble_client.dart';
 import '../core/ble/ble_command.dart';
 import '../domain/models/ble_response.dart';
+import '../domain/models/carousel_config.dart';
 import '../domain/models/scanned_device.dart';
 import '../domain/models/wifi_ap.dart';
 import '../domain/models/device_status.dart';
@@ -125,6 +126,66 @@ class CubeDeviceRepository implements DeviceRepository {
   Future<BleResponse> switchPage(int pageId) async {
     return _ble.sendCommand(
       BleCommand.page(pageId),
+      accept: acceptOkOrFail,
+    );
+  }
+
+  @override
+  Future<BleResponse> sendMotorCommand(String direction, int speed) async {
+    return _ble.sendCommand(
+      BleCommand.motor(direction, speed),
+      accept: acceptOkOrFail,
+    );
+  }
+
+  @override
+  Future<BleResponse> stopMotor() => sendMotorCommand('STOP', 0);
+
+  @override
+  Future<BleResponse> setExpression(String mood) async {
+    return _ble.sendCommand(
+      BleCommand.setExpression(mood),
+      accept: acceptOkOrFail,
+    );
+  }
+
+  @override
+  Future<BleResponse> triggerAnimation(String anim) async {
+    return _ble.sendCommand(
+      BleCommand.triggerAnimation(anim),
+      accept: acceptOkOrFail,
+    );
+  }
+
+  @override
+  Future<BleResponse> setEyePosition(String position) async {
+    return _ble.sendCommand(
+      BleCommand.setEyePosition(position),
+      accept: acceptOkOrFail,
+    );
+  }
+
+  @override
+  Future<CarouselConfig?> getCarouselConfig() async {
+    final res = await _ble.sendCommand(
+      BleCommand.getCarousel(),
+      accept: acceptDataOrFail,
+    );
+    return BleCommand.parseCarouselConfig(res);
+  }
+
+  @override
+  Future<BleResponse> setCarouselMode(String command) async {
+    return _ble.sendCommand(
+      command,
+      accept: acceptOkOrFail,
+    );
+  }
+
+  @override
+  Future<BleResponse> sendInfo(String title, String content) async {
+    return _ble.sendCommand(
+      BleCommand.sendInfo(title, content),
       accept: acceptOkOrFail,
     );
   }
