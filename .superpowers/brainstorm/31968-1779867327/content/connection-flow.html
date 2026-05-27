@@ -1,0 +1,153 @@
+<h2>连接流程界面</h2>
+<p class="subtitle">蓝牙扫描 + WiFi 配网，重新设计</p>
+
+<div class="cards">
+  <div class="card" data-choice="wizard" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: #FAFAFA; padding: 20px; font-family: 'DM Sans', sans-serif;">
+      <div style="background: white; border-radius: 16px; overflow: hidden; border: 1px solid #EEE; max-width: 260px; margin: 0 auto;">
+        <div style="padding: 16px;">
+          <div style="text-align: center; margin-bottom: 16px;">
+            <div style="width: 48px; height: 48px; background: #1A1A2E; border-radius: 14px; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;">
+              <span style="color: #E94560; font-size: 22px; font-weight: 700;">C</span>
+            </div>
+            <div style="font-size: 15px; font-weight: 600; color: #1A1A2E;">连接 Cube-X</div>
+            <div style="font-size: 10px; color: #999; margin-top: 2px;">第 1 步 / 共 2 步</div>
+          </div>
+          <div style="display: flex; gap: 4px; margin-bottom: 16px;">
+            <div style="flex: 1; height: 3px; background: #E94560; border-radius: 2px;"></div>
+            <div style="flex: 1; height: 3px; background: #EEE; border-radius: 2px;"></div>
+          </div>
+          <div style="background: #F8F9FA; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+            <div style="width: 32px; height: 32px; background: #1A1A2E; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+              <span style="color: #00C853; font-size: 12px;">BT</span>
+            </div>
+            <div style="flex: 1;">
+              <div style="font-size: 12px; font-weight: 600; color: #1A1A2E;">Cube-X</div>
+              <div style="font-size: 9px; color: #999;">-42 dBm</div>
+            </div>
+            <div style="font-size: 9px; color: #E94560; font-weight: 600;">连接</div>
+          </div>
+          <div style="background: #F8F9FA; border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+            <div style="width: 32px; height: 32px; background: #EEE; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+              <span style="color: #999; font-size: 12px;">BT</span>
+            </div>
+            <div style="flex: 1;">
+              <div style="font-size: 12px; font-weight: 600; color: #666;">Cube-X-A3F2</div>
+              <div style="font-size: 9px; color: #999;">-67 dBm</div>
+            </div>
+            <div style="font-size: 9px; color: #999;">连接</div>
+          </div>
+          <div style="text-align: center; padding: 8px 0;">
+            <div style="font-size: 10px; color: #999;">正在扫描...</div>
+            <div style="width: 120px; height: 3px; background: #EEE; border-radius: 2px; margin: 6px auto 0; overflow: hidden;">
+              <div style="width: 40%; height: 100%; background: #E94560; border-radius: 2px; animation: pulse 1.5s ease infinite;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align: center; margin-top: 10px; font-size: 10px; color: #999;">↓ 连接后自动进入</div>
+      <div style="background: white; border-radius: 16px; overflow: hidden; border: 1px solid #EEE; max-width: 260px; margin: 8px auto 0;">
+        <div style="padding: 16px;">
+          <div style="text-align: center; margin-bottom: 14px;">
+            <div style="font-size: 15px; font-weight: 600; color: #1A1A2E;">WiFi 配网</div>
+            <div style="font-size: 10px; color: #999; margin-top: 2px;">第 2 步 / 共 2 步</div>
+          </div>
+          <div style="display: flex; gap: 4px; margin-bottom: 14px;">
+            <div style="flex: 1; height: 3px; background: #E94560; border-radius: 2px;"></div>
+            <div style="flex: 1; height: 3px; background: #E94560; border-radius: 2px;"></div>
+          </div>
+          <div style="background: #F8F9FA; border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <div style="font-size: 12px; color: #1A1A2E; font-weight: 500;">📶</div>
+            <div style="flex: 1; font-size: 11px; color: #1A1A2E;">Shenzhen_5G</div>
+            <div style="font-size: 9px; color: #00C853; font-weight: 600;">-38dBm</div>
+          </div>
+          <div style="background: #F8F9FA; border-radius: 10px; padding: 10px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+            <div style="font-size: 12px; color: #1A1A2E; font-weight: 500;">📶</div>
+            <div style="flex: 1; font-size: 11px; color: #666;">ChinaNet-ABC</div>
+            <div style="font-size: 9px; color: #999;">-72dBm</div>
+          </div>
+          <div style="background: #F8F9FA; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;">
+            <div style="font-size: 9px; color: #999; margin-bottom: 4px;">密码</div>
+            <div style="font-size: 11px; color: #CCC;">••••••••</div>
+          </div>
+          <div style="background: #E94560; border-radius: 10px; padding: 10px; text-align: center; color: white; font-size: 12px; font-weight: 600;">开始配网</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. 向导式分步流程</h3>
+      <p>蓝牙扫描 → 连接 → WiFi 配网，分步引导。进度条显示当前步骤。新手友好，流程清晰。连接后自动进入下一步。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="single-page" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: #FAFAFA; padding: 20px; font-family: 'DM Sans', sans-serif;">
+      <div style="background: white; border-radius: 16px; overflow: hidden; border: 1px solid #EEE; max-width: 260px; margin: 0 auto;">
+        <div style="padding: 16px;">
+          <div style="text-align: center; margin-bottom: 16px;">
+            <div style="width: 48px; height: 48px; background: #1A1A2E; border-radius: 14px; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;">
+              <span style="color: #E94560; font-size: 22px; font-weight: 700;">C</span>
+            </div>
+            <div style="font-size: 15px; font-weight: 600; color: #1A1A2E;">Cube-X</div>
+            <div style="font-size: 10px; color: #00C853; margin-top: 2px;">已连接</div>
+          </div>
+          <div style="background: #F8F9FA; border-radius: 12px; padding: 12px; margin-bottom: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 1px;">蓝牙</span>
+              <span style="font-size: 10px; color: #00C853; font-weight: 600;">已连接</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 1px;">WiFi</span>
+              <span style="font-size: 10px; color: #E94560; font-weight: 600;">未配置</span>
+            </div>
+          </div>
+          <div style="background: #E94560; border-radius: 10px; padding: 10px; text-align: center; color: white; font-size: 12px; font-weight: 600; margin-bottom: 8px;">配置 WiFi</div>
+          <div style="background: #F0F0F0; border-radius: 10px; padding: 10px; text-align: center; font-size: 11px; color: #666;">跳过，稍后配置</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. 单页状态卡片</h3>
+      <p>连接后在同一个页面显示蓝牙和 WiFi 状态。WiFi 未配置时显示配置按钮。支持跳过，稍后在设置中配置。更灵活。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="embedded" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: #FAFAFA; padding: 20px; font-family: 'DM Sans', sans-serif;">
+      <div style="background: white; border-radius: 16px; overflow: hidden; border: 1px solid #EEE; max-width: 260px; margin: 0 auto;">
+        <div style="padding: 16px;">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <div style="width: 64px; height: 64px; border: 3px solid #1A1A2E; border-radius: 18px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; position: relative;">
+              <div style="width: 16px; height: 16px; background: #1A1A2E; border-radius: 50%; position: absolute; left: 16px; top: 22px;"></div>
+              <div style="width: 16px; height: 16px; background: #1A1A2E; border-radius: 50%; position: absolute; right: 16px; top: 22px;"></div>
+            </div>
+            <div style="font-size: 18px; font-weight: 700; color: #1A1A2E;">Cube-X</div>
+            <div style="font-size: 11px; color: #999; margin-top: 4px;">发现你的小方块</div>
+          </div>
+          <div style="background: #F8F9FA; border-radius: 12px; padding: 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px;">
+            <div style="width: 40px; height: 40px; background: #1A1A2E; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+              <span style="color: #00C853; font-size: 11px; font-weight: 600;">BT</span>
+            </div>
+            <div style="flex: 1;">
+              <div style="font-size: 13px; font-weight: 600; color: #1A1A2E;">Cube-X</div>
+              <div style="font-size: 10px; color: #999;">信号强 · -42 dBm</div>
+            </div>
+            <div style="width: 32px; height: 32px; background: #E94560; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+              <span style="color: white; font-size: 14px;">→</span>
+            </div>
+          </div>
+          <div style="text-align: center; padding: 8px 0;">
+            <div style="display: inline-flex; align-items: center; gap: 6px;">
+              <div style="width: 6px; height: 6px; background: #00C853; border-radius: 50%; animation: pulse 2s ease infinite;"></div>
+              <span style="font-size: 10px; color: #999;">正在搜索设备...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. 品牌化启动页</h3>
+      <p>大尺寸 Cube-X 品牌形象 + 眼睛动画。设备列表用大卡片展示，点击直接连接。WiFi 配网内嵌在连接成功后的弹窗中。最有品牌感。</p>
+    </div>
+  </div>
+</div>

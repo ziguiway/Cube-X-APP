@@ -1,0 +1,89 @@
+<h2>Cube-X App 视觉风格方向</h2>
+<p class="subtitle">选择一个最符合你对 Cube-X 想象的风格</p>
+
+<div class="cards">
+  <div class="card" data-choice="warm" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: #FFFBF5; padding: 24px; font-family: 'Nunito', sans-serif;">
+      <div style="background: #FF6B6B; color: white; padding: 12px 20px; border-radius: 16px; display: inline-block; font-weight: 700; font-size: 14px; margin-bottom: 12px;">Cube-X</div>
+      <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+        <div style="background: #FF6B6B; color: white; padding: 8px 14px; border-radius: 12px; font-size: 11px; font-weight: 600;">时钟</div>
+        <div style="background: #4ECDC4; color: white; padding: 8px 14px; border-radius: 12px; font-size: 11px; font-weight: 600;">天气</div>
+        <div style="background: #FFE66D; color: #333; padding: 8px 14px; border-radius: 12px; font-size: 11px; font-weight: 600;">行情</div>
+      </div>
+      <div style="background: white; border-radius: 16px; padding: 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);">
+        <div style="font-size: 11px; color: #999; margin-bottom: 4px;">深圳 · 晴</div>
+        <div style="font-size: 22px; font-weight: 700; color: #2D3436;">28°C</div>
+        <div style="font-size: 10px; color: #636E72; margin-top: 4px;">湿度 65% · 风速 12km/h</div>
+      </div>
+      <div style="display: flex; gap: 6px; margin-top: 10px; justify-content: center;">
+        <div style="width: 8px; height: 8px; border-radius: 50%; background: #FF6B6B;"></div>
+        <div style="width: 8px; height: 8px; border-radius: 50%; background: #DDD;"></div>
+        <div style="width: 8px; height: 8px; border-radius: 50%; background: #DDD;"></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. 温暖活泼</h3>
+      <p>圆润、友好、温暖色调。匹配 Cube-X 小方块的可爱气质。珊瑚红主色，薄荷绿辅助，奶油色背景。适合日常使用的亲切感。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="dark" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: #0D1117; padding: 24px; font-family: 'JetBrains Mono', monospace;">
+      <div style="color: #00FF88; font-size: 12px; margin-bottom: 8px; opacity: 0.6;">// CUBE-X TERMINAL</div>
+      <div style="color: #00FF88; font-size: 13px; margin-bottom: 4px;">> STATUS:CONNECTED</div>
+      <div style="color: #58A6FF; font-size: 13px; margin-bottom: 4px;">> WIFI:SHENZHEN_5G</div>
+      <div style="color: #F0883E; font-size: 13px; margin-bottom: 12px;">> PAGE:WEATHER</div>
+      <div style="border: 1px solid #30363D; border-radius: 8px; padding: 12px; background: #161B22;">
+        <div style="color: #8B949E; font-size: 10px;">TEMP</div>
+        <div style="color: #00FF88; font-size: 24px; font-weight: 700;">28.5°C</div>
+        <div style="display: flex; gap: 12px; margin-top: 8px;">
+          <div style="color: #8B949E; font-size: 10px;">HUM <span style="color: #58A6FF;">65%</span></div>
+          <div style="color: #8B949E; font-size: 10px;">WIND <span style="color: #58A6FF;">12km/h</span></div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px; margin-top: 10px;">
+        <div style="width: 8px; height: 8px; border-radius: 50%; background: #00FF88; box-shadow: 0 0 6px #00FF88;"></div>
+        <div style="width: 8px; height: 8px; border-radius: 50%; background: #30363D;"></div>
+        <div style="width: 8px; height: 8px; border-radius: 50%; background: #30363D;"></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. 暗黑科技</h3>
+      <p>终端风格、霓虹绿主色、深色背景。呼应 OLED 屏幕的黑底显示。技术感强，数据密度高。适合极客和嵌入式爱好者。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="clean" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: #FAFAFA; padding: 24px; font-family: 'DM Sans', sans-serif;">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+        <div style="width: 32px; height: 32px; background: #1A1A2E; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+          <span style="color: #E94560; font-size: 16px; font-weight: 700;">C</span>
+        </div>
+        <span style="font-size: 15px; font-weight: 600; color: #1A1A2E;">Cube-X</span>
+        <div style="margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: #00C853;"></div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div style="background: white; border-radius: 12px; padding: 12px; border: 1px solid #EEE;">
+          <div style="font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 1px;">时间</div>
+          <div style="font-size: 20px; font-weight: 700; color: #1A1A2E; margin-top: 4px;">14:32</div>
+        </div>
+        <div style="background: white; border-radius: 12px; padding: 12px; border: 1px solid #EEE;">
+          <div style="font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 1px;">天气</div>
+          <div style="font-size: 20px; font-weight: 700; color: #1A1A2E; margin-top: 4px;">28°</div>
+        </div>
+        <div style="background: white; border-radius: 12px; padding: 12px; border: 1px solid #EEE;">
+          <div style="font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 1px;">BTC</div>
+          <div style="font-size: 16px; font-weight: 700; color: #00C853; margin-top: 4px;">+2.4%</div>
+        </div>
+        <div style="background: white; border-radius: 12px; padding: 12px; border: 1px solid #EEE;">
+          <div style="font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 1px;">上证</div>
+          <div style="font-size: 16px; font-weight: 700; color: #E94560; margin-top: 4px;">-0.8%</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. 简洁克制</h3>
+      <p>瑞士设计风格，结构化网格，大量留白。深靛蓝主色，红色点缀。专业感强，信息层次清晰。适合追求简洁的用户。</p>
+    </div>
+  </div>
+</div>

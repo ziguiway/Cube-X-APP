@@ -1,0 +1,141 @@
+<h2>首页布局</h2>
+<p class="subtitle">连接设备后的主屏幕应该展示什么？</p>
+
+<div class="cards">
+  <div class="card" data-choice="status-pages" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: #FAFAFA; padding: 20px; font-family: 'DM Sans', sans-serif;">
+      <div style="background: white; border-radius: 16px; overflow: hidden; border: 1px solid #EEE; max-width: 260px; margin: 0 auto;">
+        <div style="padding: 16px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
+            <div style="width: 28px; height: 28px; background: #1A1A2E; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+              <span style="color: #E94560; font-size: 14px; font-weight: 700;">C</span>
+            </div>
+            <div>
+              <div style="font-size: 13px; font-weight: 600; color: #1A1A2E;">Cube-X</div>
+              <div style="font-size: 9px; color: #00C853;">已连接 · WiFi 正常</div>
+            </div>
+          </div>
+          <div style="background: #F8F9FA; border-radius: 12px; padding: 14px; margin-bottom: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 1px;">当前页面</span>
+              <span style="font-size: 10px; color: #E94560; font-weight: 600;">天气</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;">
+              <div style="background: #1A1A2E; border-radius: 8px; padding: 8px 0; text-align: center; color: white; font-size: 9px;">时钟</div>
+              <div style="background: #F0F0F0; border-radius: 8px; padding: 8px 0; text-align: center; font-size: 9px; color: #666;">加密</div>
+              <div style="background: #E94560; border-radius: 8px; padding: 8px 0; text-align: center; color: white; font-size: 9px; font-weight: 600;">天气</div>
+              <div style="background: #F0F0F0; border-radius: 8px; padding: 8px 0; text-align: center; font-size: 9px; color: #666;">行情</div>
+              <div style="background: #F0F0F0; border-radius: 8px; padding: 8px 0; text-align: center; font-size: 9px; color: #666;">表情</div>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div style="background: #F8F9FA; border-radius: 10px; padding: 10px;">
+              <div style="font-size: 9px; color: #999;">IP 地址</div>
+              <div style="font-size: 12px; font-weight: 600; color: #1A1A2E; font-family: monospace;">192.168.1.42</div>
+            </div>
+            <div style="background: #F8F9FA; border-radius: 10px; padding: 10px;">
+              <div style="font-size: 9px; color: #999;">轮播模式</div>
+              <div style="font-size: 12px; font-weight: 600; color: #1A1A2E;">循环</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. 状态 + 页面切换</h3>
+      <p>顶部设备状态栏，中间页面切换按钮组（高亮当前页），底部 IP 和轮播信息卡片。信息密度适中，操作路径最短。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="dashboard" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: #FAFAFA; padding: 20px; font-family: 'DM Sans', sans-serif;">
+      <div style="background: white; border-radius: 16px; overflow: hidden; border: 1px solid #EEE; max-width: 260px; margin: 0 auto;">
+        <div style="padding: 16px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px;">
+            <div style="width: 28px; height: 28px; background: #1A1A2E; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+              <span style="color: #E94560; font-size: 14px; font-weight: 700;">C</span>
+            </div>
+            <div>
+              <div style="font-size: 13px; font-weight: 600; color: #1A1A2E;">Cube-X</div>
+              <div style="font-size: 9px; color: #00C853;">已连接</div>
+            </div>
+            <div style="margin-left: auto; font-size: 9px; color: #999;">192.168.1.42</div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+            <div style="background: #F8F9FA; border-radius: 12px; padding: 12px;">
+              <div style="font-size: 9px; color: #999; text-transform: uppercase; letter-spacing: 0.5px;">时钟</div>
+              <div style="font-size: 18px; font-weight: 700; color: #1A1A2E; margin-top: 2px;">14:32</div>
+              <div style="font-size: 9px; color: #666;">NTP 同步</div>
+            </div>
+            <div style="background: #F8F9FA; border-radius: 12px; padding: 12px;">
+              <div style="font-size: 9px; color: #999; text-transform: uppercase; letter-spacing: 0.5px;">天气</div>
+              <div style="font-size: 18px; font-weight: 700; color: #1A1A2E; margin-top: 2px;">28°</div>
+              <div style="font-size: 9px; color: #666;">晴 · 深圳</div>
+            </div>
+            <div style="background: #F8F9FA; border-radius: 12px; padding: 12px;">
+              <div style="font-size: 9px; color: #999; text-transform: uppercase; letter-spacing: 0.5px;">BTC</div>
+              <div style="font-size: 16px; font-weight: 700; color: #00C853; margin-top: 2px;">+2.4%</div>
+              <div style="font-size: 9px; color: #666;">$67,230</div>
+            </div>
+            <div style="background: #F8F9FA; border-radius: 12px; padding: 12px;">
+              <div style="font-size: 9px; color: #999; text-transform: uppercase; letter-spacing: 0.5px;">上证</div>
+              <div style="font-size: 16px; font-weight: 700; color: #E94560; margin-top: 2px;">-0.8%</div>
+              <div style="font-size: 9px; color: #666;">3,241</div>
+            </div>
+          </div>
+          <div style="background: #F8F9FA; border-radius: 10px; padding: 10px; text-align: center;">
+            <div style="font-size: 9px; color: #999;">当前: 天气 · 轮播中</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. 数据仪表盘</h3>
+      <p>首页直接展示设备正在显示的数据（时钟、天气、行情等），作为手机端的实时数据镜像。页面切换放在底部。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="minimal" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: #FAFAFA; padding: 20px; font-family: 'DM Sans', sans-serif;">
+      <div style="background: white; border-radius: 16px; overflow: hidden; border: 1px solid #EEE; max-width: 260px; margin: 0 auto;">
+        <div style="padding: 16px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+            <div style="width: 28px; height: 28px; background: #1A1A2E; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+              <span style="color: #E94560; font-size: 14px; font-weight: 700;">C</span>
+            </div>
+            <div>
+              <div style="font-size: 13px; font-weight: 600; color: #1A1A2E;">Cube-X</div>
+              <div style="font-size: 9px; color: #00C853;">已连接</div>
+            </div>
+          </div>
+          <div style="text-align: center; padding: 20px 0;">
+            <div style="width: 80px; height: 80px; border: 3px solid #1A1A2E; border-radius: 16px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; position: relative;">
+              <div style="width: 20px; height: 20px; background: #1A1A2E; border-radius: 50%; position: absolute; left: 18px; top: 28px;"></div>
+              <div style="width: 20px; height: 20px; background: #1A1A2E; border-radius: 50%; position: absolute; right: 18px; top: 28px;"></div>
+            </div>
+            <div style="font-size: 12px; color: #666; margin-bottom: 4px;">当前表情</div>
+            <div style="font-size: 16px; font-weight: 600; color: #1A1A2E;">开心</div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
+            <div style="background: #F8F9FA; border-radius: 10px; padding: 10px; text-align: center;">
+              <div style="font-size: 9px; color: #999;">蓝牙</div>
+              <div style="font-size: 11px; font-weight: 600; color: #00C853; margin-top: 2px;">OK</div>
+            </div>
+            <div style="background: #F8F9FA; border-radius: 10px; padding: 10px; text-align: center;">
+              <div style="font-size: 9px; color: #999;">WiFi</div>
+              <div style="font-size: 11px; font-weight: 600; color: #00C853; margin-top: 2px;">OK</div>
+            </div>
+            <div style="background: #F8F9FA; border-radius: 10px; padding: 10px; text-align: center;">
+              <div style="font-size: 9px; color: #999;">页面</div>
+              <div style="font-size: 11px; font-weight: 600; color: #1A1A2E; margin-top: 2px;">天气</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. 极简状态</h3>
+      <p>首页只展示连接状态和设备"脸"的简化视图。页面切换通过底部导航的其他 Tab 或长按操作。最简洁，但功能入口较深。</p>
+    </div>
+  </div>
+</div>

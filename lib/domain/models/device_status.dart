@@ -1,0 +1,87 @@
+import 'wifi_status.dart';
+
+/// 固件 STATUS：DATA:bt,wifi,ip,page,stateId[,configSub]
+class DeviceStatus {
+  const DeviceStatus({
+    required this.bleConnected,
+    required this.wifiPhase,
+    this.ipAddress,
+    required this.pageId,
+    required this.stateId,
+    this.configSubState,
+  });
+
+  final bool bleConnected;
+  final WifiPhase wifiPhase;
+  final String? ipAddress;
+  final int pageId;
+  final int stateId;
+  final int? configSubState;
+
+  bool get wifiConnected => wifiPhase == WifiPhase.connected;
+
+  static DeviceStatus? fromDataPayload(String payload) {
+    final parts = payload.split(',');
+    if (parts.length < 5) return null;
+
+    int n = parts.length;
+    int? configSub;
+    final lastNum = int.tryParse(parts[n - 1]);
+    if (n >= 6 && lastNum != null && lastNum >= 0 && lastNum <= 2) {
+      configSub = lastNum;
+      n -= 1;
+    }
+
+    final stateId = int.tryParse(parts[n - 1]) ?? 0;
+    final pageId = int.tryParse(parts[n - 2]) ?? -1;
+    final ip = parts[n - 3].isEmpty ? null : parts[n - 3];
+    final wifiStr = parts[1];
+    final bt = parts[0] == '1';
+
+    final phase = switch (wifiStr) {
+      'connected' => WifiPhase.connected,
+      'connecting' => WifiPhase.connecting,
+      'failed' => WifiPhase.failed,
+      _ => WifiPhase.disconnected,
+    };
+
+    return DeviceStatus(
+      bleConnected: bt,
+      wifiPhase: phase,
+      ipAddress: ip,
+      pageId: pageId,
+      stateId: stateId,
+      configSubState: configSub,
+    );
+  }
+
+  WifiStatus get wifiStatus => WifiStatus(phase: wifiPhase, ipAddress: ipAddress);
+
+  String get bleLabel => bleConnected ? '已连接' : '未连接';
+
+  String get wifiLabel => wifiStatus.label;
+
+  String get pageLabel =>
+      pageId < 0 ? '非内容页' : (_pageLabels[pageId] ?? '页 $pageId');
+
+  String get stateLabel => _stateLabels[stateId] ?? '状态 $stateId';
+
+  String? get configSubLabel => switch (configSubState) {
+        0 => '等待 WiFi 凭据',
+        1 => '配网成功',
+        2 => '配网失败',
+        _ => null,
+      };
+
+  static const _pageLabels = {0: '时钟', 1: '加密货币', 2: '天气', 3: '行情'};
+  static const _stateLabels = {
+    1: '启动',
+    8: '等待蓝牙',
+    9: '配网',
+    10: 'WiFi 连接中',
+    3: '时钟',
+    4: '加密货币',
+    5: '天气',
+    6: '行情',
+  };
+}

@@ -1,0 +1,116 @@
+<h2>导航结构</h2>
+<p class="subtitle">5 个功能模块如何组织？</p>
+
+<div class="cards">
+  <div class="card" data-choice="bottom-nav" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: #FAFAFA; padding: 20px; font-family: 'DM Sans', sans-serif;">
+      <div style="background: white; border-radius: 16px; overflow: hidden; border: 1px solid #EEE; max-width: 260px; margin: 0 auto;">
+        <div style="padding: 16px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+            <div style="width: 24px; height: 24px; background: #1A1A2E; border-radius: 6px;"></div>
+            <span style="font-size: 13px; font-weight: 600; color: #1A1A2E;">Cube-X</span>
+            <div style="margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: #00C853;"></div>
+          </div>
+          <div style="background: #F5F5F5; border-radius: 10px; padding: 12px; text-align: center;">
+            <div style="font-size: 10px; color: #999;">设备状态卡片</div>
+          </div>
+        </div>
+        <div style="display: flex; border-top: 1px solid #EEE; padding: 8px 0;">
+          <div style="flex: 1; text-align: center; padding: 4px 0;">
+            <div style="font-size: 14px;">🏠</div>
+            <div style="font-size: 9px; color: #E94560; font-weight: 600;">首页</div>
+          </div>
+          <div style="flex: 1; text-align: center; padding: 4px 0;">
+            <div style="font-size: 14px;">🎮</div>
+            <div style="font-size: 9px; color: #999;">遥控</div>
+          </div>
+          <div style="flex: 1; text-align: center; padding: 4px 0;">
+            <div style="font-size: 14px;">😊</div>
+            <div style="font-size: 9px; color: #999;">表情</div>
+          </div>
+          <div style="flex: 1; text-align: center; padding: 4px 0;">
+            <div style="font-size: 14px;">⚙️</div>
+            <div style="font-size: 9px; color: #999;">设置</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. 底部导航栏</h3>
+      <p>4 个 Tab：首页、遥控、表情、设置。页面切换和状态卡片整合在首页。最常见的移动端导航模式，单手操作友好。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="hub-spoke" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: #FAFAFA; padding: 20px; font-family: 'DM Sans', sans-serif;">
+      <div style="background: white; border-radius: 16px; overflow: hidden; border: 1px solid #EEE; max-width: 260px; margin: 0 auto;">
+        <div style="padding: 16px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+            <div style="width: 24px; height: 24px; background: #1A1A2E; border-radius: 6px;"></div>
+            <span style="font-size: 13px; font-weight: 600; color: #1A1A2E;">Cube-X</span>
+            <div style="margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: #00C853;"></div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div style="background: #F5F5F5; border-radius: 10px; padding: 10px; text-align: center;">
+              <div style="font-size: 18px; margin-bottom: 4px;">📺</div>
+              <div style="font-size: 10px; color: #1A1A2E; font-weight: 500;">页面切换</div>
+            </div>
+            <div style="background: #F5F5F5; border-radius: 10px; padding: 10px; text-align: center;">
+              <div style="font-size: 18px; margin-bottom: 4px;">🎮</div>
+              <div style="font-size: 10px; color: #1A1A2E; font-weight: 500;">遥控器</div>
+            </div>
+            <div style="background: #F5F5F5; border-radius: 10px; padding: 10px; text-align: center;">
+              <div style="font-size: 18px; margin-bottom: 4px;">😊</div>
+              <div style="font-size: 10px; color: #1A1A2E; font-weight: 500;">表情</div>
+            </div>
+            <div style="background: #F5F5F5; border-radius: 10px; padding: 10px; text-align: center;">
+              <div style="font-size: 18px; margin-bottom: 4px;">🔄</div>
+              <div style="font-size: 10px; color: #1A1A2E; font-weight: 500;">轮播</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. 首页网格入口</h3>
+      <p>首页用 2x2 网格展示 4 个功能入口，点击进入子页面。没有底部导航栏，界面更干净。适合功能不多的工具型 App。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="scroll" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: #FAFAFA; padding: 20px; font-family: 'DM Sans', sans-serif;">
+      <div style="background: white; border-radius: 16px; overflow: hidden; border: 1px solid #EEE; max-width: 260px; margin: 0 auto;">
+        <div style="padding: 16px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+            <div style="width: 24px; height: 24px; background: #1A1A2E; border-radius: 6px;"></div>
+            <span style="font-size: 13px; font-weight: 600; color: #1A1A2E;">Cube-X</span>
+          </div>
+          <div style="background: #F5F5F5; border-radius: 10px; padding: 10px; margin-bottom: 8px;">
+            <div style="font-size: 10px; color: #999; margin-bottom: 4px;">设备状态</div>
+            <div style="height: 4px; background: #E94560; border-radius: 2px; width: 60%;"></div>
+          </div>
+          <div style="background: #F5F5F5; border-radius: 10px; padding: 10px; margin-bottom: 8px;">
+            <div style="font-size: 10px; color: #999; margin-bottom: 4px;">页面切换</div>
+            <div style="display: flex; gap: 4px;">
+              <div style="flex: 1; height: 24px; background: #1A1A2E; border-radius: 6px;"></div>
+              <div style="flex: 1; height: 24px; background: #EEE; border-radius: 6px;"></div>
+              <div style="flex: 1; height: 24px; background: #EEE; border-radius: 6px;"></div>
+              <div style="flex: 1; height: 24px; background: #EEE; border-radius: 6px;"></div>
+            </div>
+          </div>
+          <div style="background: #F5F5F5; border-radius: 10px; padding: 10px; margin-bottom: 8px;">
+            <div style="font-size: 10px; color: #999; margin-bottom: 4px;">遥控器</div>
+            <div style="text-align: center; font-size: 10px; color: #CCC;">↑ ← ● → ↓</div>
+          </div>
+          <div style="background: #F5F5F5; border-radius: 10px; padding: 10px;">
+            <div style="font-size: 10px; color: #999;">表情控制</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. 单页滚动仪表盘</h3>
+      <p>所有功能在同一个长页面中，按卡片区块纵向排列。滚动即可访问全部功能。最简单直接，类似设备控制面板。</p>
+    </div>
+  </div>
+</div>
