@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cube-X · Apple 浅色设计系统</title>
+  <style>
+    :root {
+      --ios-bg: #f2f2f7;
+      --ios-card: #ffffff;
+      --ios-label: #8e8e93;
+      --ios-text: #000000;
+      --ios-sep: rgba(60, 60, 67, 0.12);
+      --ios-blue: #007aff;
+      --ios-green: #34c759;
+      --ios-orange: #ff9500;
+      --ios-red: #ff3b30;
+      --ios-indigo: #5856d6;
+      --ios-fill: rgba(120, 120, 128, 0.12);
+      --frame-w: 390px;
+      --frame-h: 844px;
+      --page-bg: #0c0c10;
+      --page-text: #e8e6e3;
+      --page-muted: #7a7880;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      background: var(--page-bg);
+      color: var(--page-text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell { max-width: 1280px; margin: 0 auto; padding: 40px 20px 64px; }
+    .shell-header { text-align: center; margin-bottom: 32px; }
+    .shell-header .tag {
+      font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--ios-blue); margin-bottom: 10px;
+    }
+    .shell-header h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; }
+    .shell-header p { color: var(--page-muted); margin-top: 8px; font-size: 14px; }
+
+    .layout {
+      display: grid; gap: 28px;
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    @media (min-width: 1100px) {
+      .layout { grid-template-columns: 240px auto 300px; }
+    }
+
+    /* screen picker */
+    .picker h2 {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--page-muted); margin-bottom: 12px;
+    }
+    .picker-group { margin-bottom: 20px; }
+    .picker-group .lbl {
+      font-size: 11px; color: var(--page-muted); margin-bottom: 8px; padding-left: 4px;
+    }
+    .picker button {
+      display: block; width: 100%; text-align: left;
+      padding: 10px 14px; margin-bottom: 4px;
+      border: 1px solid #2a2a32; border-radius: 10px;
+      background: #141418; color: var(--page-muted);
+      font-size: 13px; cursor: pointer; transition: all 0.2s;
+    }
+    .picker button:hover { border-color: #444; color: var(--page-text); }
+    .picker button.active {
+      background: var(--ios-blue); border-color: var(--ios-blue); color: #fff; font-weight: 600;
+    }
+
+    /* phone */
+    .phone-wrap { justify-self: center; }
+    .phone {
+      width: var(--frame-w); height: var(--frame-h);
+      border-radius: 48px; padding: 12px;
+      background: linear-gradient(145deg, #2a2a32, #111114);
+      box-shadow: 0 40px 80px -20px rgba(0,0,0,0.65);
+      position: relative;
+    }
+    .phone::before {
+      content: ''; position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+      width: 120px; height: 28px; background: #0a0a0c; border-radius: 20px; z-index: 200;
+    }
+    .screen {
+      width: 100%; height: 100%; border-radius: 38px; overflow: hidden;
+      background: var(--ios-bg); color: var(--ios-text);
+      display: none; flex-direction: column; position: relative;
+    }
+    .screen.active { display: flex; }
+
+    /* ios primitives */
+    .ios-status {
+      padding: 14px 24px 0; display: flex; justify-content: space-between;
+      font-size: 15px; font-weight: 600; flex-shrink: 0;
+    }
+    .ios-status .r { display: flex; gap: 6px; align-items: center; }
+    .ios-batt {
+      width: 22px; height: 12px; border: 1.5px solid currentColor; border-radius: 3px;
+      opacity: 0.35; position: relative;
+    }
+    .ios-batt::after {
+      content: ''; position: absolute; right: 1px; top: 1px; bottom: 1px;
+      width: 45%; background: currentColor; border-radius: 1px;
+    }
+
+    .ios-nav {
+      display: flex; align-items: center; min-height: 44px; padding: 0 8px; flex-shrink: 0;
+    }
+    .ios-nav .back, .ios-nav .action {
+      border: none; background: none; font-size: 17px; color: var(--ios-blue);
+      padding: 8px 12px; cursor: pointer; font-family: inherit;
+    }
+    .ios-nav .title {
+      flex: 1; text-align: center; font-size: 17px; font-weight: 600;
+    }
+    .ios-nav.large { align-items: flex-end; padding-bottom: 4px; }
+    .ios-nav.large .title { text-align: left; font-size: 34px; font-weight: 700; padding: 0 12px 8px; letter-spacing: 0.01em; }
+
+    .ios-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+    .ios-scroll.pad { padding-bottom: 12px; }
+
+    .ios-large-title { padding: 4px 20px 8px; }
+    .ios-large-title h1 { font-size: 34px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.1; }
+    .ios-large-title p { font-size: 15px; color: var(--ios-label); margin-top: 6px; }
+
+    .ios-section-label {
+      font-size: 13px; color: var(--ios-label); margin: 20px 32px 8px;
+    }
+    .ios-group {
+      margin: 0 16px 8px; background: var(--ios-card); border-radius: 12px; overflow: hidden;
+    }
+    .ios-row {
+      display: flex; align-items: center; min-height: 44px; padding: 11px 16px;
+      position: relative; gap: 12px;
+    }
+    .ios-row:not(:last-child)::after {
+      content: ''; position: absolute; left: var(--sep-left, 16px); right: 0; bottom: 0;
+      height: 0.5px; background: var(--ios-sep);
+    }
+    .ios-row .ico {
+      width: 29px; height: 29px; border-radius: 7px; display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ios-row .ico svg { width: 16px; height: 16px; fill: #fff; }
+    .ios-row .ico.blue { background: var(--ios-blue); }
+    .ios-row .ico.green { background: var(--ios-green); }
+    .ios-row .ico.indigo { background: var(--ios-indigo); }
+    .ios-row .ico.orange { background: var(--ios-orange); }
+    .ios-row .ico.gray { background: #8e8e93; }
+    .ios-row .lbl { flex: 1; font-size: 17px; }
+    .ios-row .val { font-size: 17px; color: var(--ios-label); }
+    .ios-row .val.green { color: var(--ios-green); }
+    .ios-row .chev { color: #c7c7cc; font-size: 18px; font-weight: 300; }
+
+    .ios-accessory {
+      margin: 0 16px 16px; background: var(--ios-card); border-radius: 16px;
+      padding: 16px; display: flex; align-items: center; gap: 14px;
+    }
+    .ios-accessory .av {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: linear-gradient(145deg, #1a1a2e, #2d2d50);
+      display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .ios-accessory .av svg { width: 26px; height: 26px; }
+    .ios-accessory h2 { font-size: 17px; font-weight: 600; }
+    .ios-accessory .sub { font-size: 13px; color: var(--ios-label); margin-top: 2px; }
+    .ios-accessory .badge { font-size: 13px; font-weight: 600; color: var(--ios-green); }
+
+    .ios-widgets {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 16px;
+    }
+    .ios-widget {
+      background: var(--ios-card); border-radius: 20px; padding: 14px; min-height: 96px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .ios-widget .wl { font-size: 13px; color: var(--ios-label); }
+    .ios-widget .wv { font-size: 20px; font-weight: 600; margin-top: 4px; letter-spacing: -0.02em; }
+    .ios-widget .wv.sm { font-size: 15px; color: var(--ios-green); }
+
+    .ios-banner {
+      margin: 0 16px 12px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(255, 149, 0, 0.12); display: flex; align-items: center; gap: 10px;
+      font-size: 13px; color: #996500;
+    }
+    .ios-banner .spin {
+      width: 16px; height: 16px; border: 2px solid rgba(255,149,0,0.3);
+      border-top-color: var(--ios-orange); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .ios-tabbar {
+      flex-shrink: 0; background: rgba(249,249,249,0.94);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-top: 0.5px solid rgba(0,0,0,0.12);
+      padding: 6px 0 24px; display: flex;
+    }
+    .ios-tabbar button {
+      flex: 1; border: none; background: none; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; color: var(--ios-label); cursor: pointer; padding: 4px 0;
+    }
+    .ios-tabbar button svg { width: 24px; height: 24px; fill: currentColor; }
+    .ios-tabbar button span { font-size: 10px; font-weight: 500; }
+    .ios-tabbar button.on { color: var(--ios-blue); }
+
+    /* connect flow */
+    .ios-connect-hero { text-align: center; padding: 24px 24px 16px; }
+    .ios-connect-hero .logo {
+      width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 12px;
+      background: linear-gradient(145deg, #1a1a2e, #2d2d50);
+      display: flex; align-items: center; justify-content: center;
+      color: #e94560; font-size: 24px; font-weight: 700;
+    }
+    .ios-connect-hero h1 { font-size: 22px; font-weight: 700; }
+    .ios-connect-hero .step { font-size: 15px; color: var(--ios-label); margin-top: 6px; }
+    .ios-progress { display: flex; gap: 8px; padding: 0 24px 16px; }
+    .ios-progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--ios-sep); }
+    .ios-progress span.done { background: var(--ios-blue); }
+
+    .ios-btn-primary {
+      margin: 16px; display: block; width: calc(100% - 32px);
+      padding: 14px; border: none; border-radius: 12px;
+      background: var(--ios-blue); color: #fff; font-size: 17px; font-weight: 600;
+      font-family: inherit; cursor: pointer;
+    }
+    .ios-btn-primary:disabled { opacity: 0.4; }
+
+    .ios-field {
+      margin: 0 16px 12px; background: var(--ios-card); border-radius: 12px; padding: 12px 16px;
+    }
+    .ios-field label { font-size: 13px; color: var(--ios-label); display: block; margin-bottom: 6px; }
+    .ios-field input {
+      width: 100%; border: none; font-size: 17px; font-family: inherit; outline: none;
+      background: transparent;
+    }
+
+    /* shared page header badge */
+    .ios-title-block { padding: 4px 20px 4px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .ios-title-block .copy h1 { font-size: 34px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.1; }
+    .ios-title-block .copy p { font-size: 15px; color: var(--ios-label); margin-top: 6px; }
+    .ios-pill {
+      flex-shrink: 0; padding: 6px 12px; border-radius: 100px; font-size: 13px; font-weight: 600;
+      background: rgba(52, 199, 89, 0.12); color: var(--ios-green);
+    }
+
+    .ios-card-block {
+      margin: 0 16px 12px; background: var(--ios-card); border-radius: 12px; padding: 16px;
+    }
+    .ios-card-block .head {
+      font-size: 12px; font-weight: 700; color: var(--ios-blue);
+      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px;
+    }
+    .ios-card-block .sub {
+      font-size: 13px; color: var(--ios-label); line-height: 1.4; margin-bottom: 14px;
+    }
+
+    /* remote — page grid */
+    .ios-page-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    }
+    .ios-page-tile {
+      border: none; border-radius: 12px; padding: 12px 6px 10px;
+      background: var(--ios-fill); font-family: inherit; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      color: var(--ios-text);
+    }
+    .ios-page-tile.on {
+      background: var(--ios-blue); color: #fff;
+      box-shadow: 0 4px 14px rgba(0, 122, 255, 0.28);
+    }
+    .ios-page-tile .ico { font-size: 22px; line-height: 1; opacity: 0.9; }
+    .ios-page-tile .lbl { font-size: 12px; font-weight: 600; }
+    .ios-page-tile.on .dot {
+      width: 4px; height: 4px; border-radius: 50%; background: #ff6b6b;
+      box-shadow: 0 0 6px rgba(255, 107, 107, 0.8);
+    }
+
+    /* remote — speed */
+    .ios-speed-top {
+      display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 12px;
+    }
+    .ios-speed-num { display: flex; align-items: flex-end; line-height: 1; }
+    .ios-speed-num .n { font-size: 48px; font-weight: 800; letter-spacing: -2px; color: var(--ios-text); }
+    .ios-speed-num .u { font-size: 22px; font-weight: 700; color: var(--ios-blue); margin: 0 0 6px 4px; }
+    .ios-presets { display: flex; gap: 6px; }
+    .ios-preset {
+      border: none; padding: 6px 14px; border-radius: 100px; font-size: 12px; font-weight: 600;
+      background: var(--ios-fill); color: var(--ios-label); font-family: inherit; cursor: pointer;
+    }
+    .ios-preset.on { background: var(--ios-text); color: #fff; }
+    .ios-speed-bars {
+      display: flex; gap: 2px; height: 8px; margin-bottom: 10px;
+    }
+    .ios-speed-bars span { flex: 1; border-radius: 2px; background: var(--ios-fill); }
+    .ios-speed-bars span.on { background: var(--ios-blue); }
+    .ios-speed-bars span.peak { background: #ff6b6b; }
+    .ios-slider-block { margin-top: 4px; }
+    .ios-slider {
+      width: 100%; height: 4px; -webkit-appearance: none; appearance: none;
+      background: var(--ios-fill); border-radius: 2px; outline: none;
+    }
+    .ios-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%;
+      background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .ios-divider { height: 0.5px; background: var(--ios-sep); margin: 16px 0; }
+    .ios-motor-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+    }
+    .ios-motor-head .head { margin: 0; }
+    .ios-motor-head .hint { font-size: 12px; color: var(--ios-label); }
+
+    /* remote — dpad */
+    .ios-dpad-well {
+      background: var(--ios-fill); border-radius: 16px; padding: 20px 16px;
+      display: flex; justify-content: center;
+    }
+    .ios-dpad { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .ios-dpad-mid { display: flex; align-items: center; gap: 8px; }
+    .ios-dpad-btn {
+      width: 58px; height: 58px; border: none; border-radius: 16px;
+      background: linear-gradient(135deg, #007aff 0%, #0051d5 100%);
+      box-shadow: 0 3px 10px rgba(0, 122, 255, 0.28);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-family: inherit; cursor: pointer; color: #fff;
+    }
+    .ios-dpad-btn .arr { font-size: 28px; line-height: 1; font-weight: 300; display: block; color: #fff; }
+    .ios-dpad-btn .tx { font-size: 10px; color: rgba(255,255,255,0.72); font-weight: 600; letter-spacing: 0.04em; }
+    .ios-dpad-btn.back .arr { transform: rotate(180deg); }
+    .ios-dpad-btn.left .arr { transform: rotate(-90deg); }
+    .ios-dpad-btn.right .arr { transform: rotate(90deg); }
+    .ios-dpad-stop {
+      width: 58px; height: 58px; border: none; border-radius: 16px;
+      background: linear-gradient(135deg, #ff9500 0%, #ffb340 100%);
+      color: #fff; font-family: inherit; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255, 149, 0, 0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .ios-dpad-stop .ico { font-size: 22px; line-height: 1; }
+    .ios-dpad-stop .tx { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; }
+    .ios-footnote {
+      text-align: center; font-size: 12px; color: var(--ios-label);
+      margin-top: 12px; line-height: 1.4; padding: 0 8px;
+    }
+
+    /* expression */
+    .ios-eye-wrap {
+      margin: 0 16px 12px; padding: 8px; background: #2c2c2e; border-radius: 16px;
+    }
+    .ios-eye-preview {
+      height: 156px; background: linear-gradient(180deg, #12121f 0%, #1a1a2e 100%);
+      border-radius: 12px; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ios-eye-preview::before {
+      content: ''; position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 8px 8px; pointer-events: none;
+    }
+    .ios-eye-preview .eyes { display: flex; gap: 48px; position: relative; z-index: 1; }
+    .ios-eye-preview .eye {
+      width: 28px; height: 36px; background: #e94560; border-radius: 50%;
+      box-shadow: 0 0 20px rgba(233, 69, 96, 0.55);
+    }
+    .ios-eye-preview .live {
+      position: absolute; top: 10px; right: 10px; z-index: 2;
+      font-size: 10px; font-weight: 600; color: var(--ios-green);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .ios-eye-preview .live::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ios-green);
+    }
+    .ios-eye-preview .mood-tag {
+      position: absolute; left: 10px; bottom: 10px; z-index: 2;
+      padding: 4px 10px; border-radius: 100px; font-size: 11px; font-weight: 600;
+      background: rgba(233, 69, 96, 0.25); color: #ffb3c0;
+    }
+    .ios-eye-preview .pv-label {
+      position: absolute; right: 10px; bottom: 12px; z-index: 2;
+      font-size: 10px; color: rgba(255,255,255,0.35); letter-spacing: 0.08em;
+    }
+
+    .ios-mood-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .ios-mood-cell {
+      border: none; border-radius: 14px; padding: 16px 12px; min-height: 52px;
+      background: var(--ios-fill); font-family: inherit; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 14px; font-weight: 600; color: var(--ios-text);
+    }
+    .ios-mood-cell.on {
+      background: linear-gradient(135deg, #ff9500 0%, #ffb340 100%); color: #fff;
+      box-shadow: 0 4px 14px rgba(255, 149, 0, 0.32);
+    }
+    .ios-mood-cell .emo { font-size: 22px; }
+
+    .ios-anim-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .ios-anim-btn {
+      border: none; border-radius: 12px; padding: 12px 4px;
+      background: var(--ios-fill); font-size: 15px; font-weight: 600;
+      font-family: inherit; cursor: pointer; color: var(--ios-text);
+    }
+
+    .ios-gaze {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .ios-gaze button {
+      aspect-ratio: 1.35; border: none; border-radius: 12px;
+      background: var(--ios-fill); font-size: 20px; font-weight: 600; cursor: pointer;
+      font-family: inherit; color: var(--ios-text);
+    }
+    .ios-gaze button.on { background: var(--ios-blue); color: #fff; }
+
+    .ios-seg {
+      display: flex; margin: 0 16px 16px; padding: 3px; background: var(--ios-fill); border-radius: 10px;
+    }
+    .ios-seg button {
+      flex: 1; border: none; padding: 8px; border-radius: 8px; font-size: 13px;
+      font-weight: 500; background: transparent; color: var(--ios-text); cursor: pointer;
+      font-family: inherit;
+    }
+    .ios-seg button.on { background: var(--ios-card); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    /* notes panel */
+    .notes h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 6px; }
+    .notes .flow { font-size: 13px; color: var(--ios-blue); margin-bottom: 16px; }
+    .notes p { font-size: 13px; color: var(--page-muted); line-height: 1.65; margin-bottom: 12px; }
+    .notes ul { list-style: none; font-size: 13px; color: #a8a6ad; }
+    .notes li { padding: 6px 0 6px 14px; position: relative; border-bottom: 1px solid #222; }
+    .notes li::before { content: '·'; position: absolute; left: 0; color: var(--ios-blue); }
+    .token-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .token {
+      font-size: 11px; padding: 6px 10px; border-radius: 8px;
+      background: #1a1a22; border: 1px solid #333; font-family: ui-monospace, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="shell-header">
+      <p class="tag">Cube-X · Design Only</p>
+      <h1>Apple 浅色 · 全套 UI</h1>
+      <p>仅设计稿，不含 Flutter 实现。左侧切换页面预览。</p>
+    </header>
+
+    <div class="layout">
+      <nav class="picker">
+        <h2>页面</h2>
+        <div class="picker-group">
+          <div class="lbl">连接流程</div>
+          <button type="button" data-screen="connect-scan" class="active">① 扫描蓝牙</button>
+          <button type="button" data-screen="connect-wifi">② WiFi 配网</button>
+          <button type="button" data-screen="connect-wait">③ 等待联网</button>
+        </div>
+        <div class="picker-group">
+          <div class="lbl">主应用</div>
+          <button type="button" data-screen="home">首页 · 控制台</button>
+          <button type="button" data-screen="remote">遥控</button>
+          <button type="button" data-screen="expression">表情</button>
+          <button type="button" data-screen="settings">设置</button>
+        </div>
+        <div class="picker-group">
+          <div class="lbl">子页面</div>
+          <button type="button" data-screen="carousel">轮播配置</button>
+        </div>
+      </nav>
+
+      <div class="phone-wrap">
+        <div class="phone">
+          <!-- ① Scan -->
+          <div class="screen active" id="connect-scan">
+            <div class="ios-status"><span>9:41</span><span class="r"><span>5G</span><span class="ios-batt"></span></span></div>
+            <div class="ios-connect-hero">
+              <div class="logo">C</div>
+              <h1>Cube-X</h1>
+              <p class="step">第 1 步 / 共 2 步 · 扫描设备</p>
+            </div>
+            <div class="ios-progress"><span class="done"></span><span></span></div>
+            <div class="ios-scroll pad">
+              <div class="ios-section-label" style="margin-top:0">附近的设备</div>
+              <div class="ios-group">
+                <div class="ios-row" style="--sep-left:56px">
+                  <div class="ico indigo"><svg viewBox="0 0 24 24"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29z"/></svg></div>
+                  <div style="flex:1"><div class="lbl">Cube-X</div><div style="font-size:13px;color:var(--ios-label)">-52 dBm</div></div>
+                  <span class="val" style="color:var(--ios-blue);font-weight:600">连接</span>
+                </div>
+                <div class="ios-row" style="--sep-left:56px">
+                  <div class="ico gray"><svg viewBox="0 0 24 24"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29z"/></svg></div>
+                  <div style="flex:1"><div class="lbl">Cube-X-2</div><div style="font-size:13px;color:var(--ios-label)">-68 dBm</div></div>
+                  <span class="val" style="color:var(--ios-blue);font-weight:600">连接</span>
+                </div>
+              </div>
+              <p style="text-align:center;font-size:13px;color:var(--ios-label);padding:16px">正在扫描…</p>
+            </div>
+          </div>
+
+          <!-- ② WiFi -->
+          <div class="screen" id="connect-wifi">
+            <div class="ios-status"><span>9:41</span><span class="r"><span>5G</span><span class="ios-batt"></span></span></div>
+            <div class="ios-nav"><button class="back">‹ 返回</button><span class="title">WiFi 配网</span><button class="action">刷新</button></div>
+            <div class="ios-connect-hero" style="padding-top:8px">
+              <p class="step">第 2 步 / 共 2 步</p>
+            </div>
+            <div class="ios-progress"><span class="done"></span><span class="done"></span></div>
+            <div class="ios-scroll pad">
+              <div class="ios-section-label" style="margin-top:0">选择网络</div>
+              <div class="ios-group">
+                <div class="ios-row"><div class="ico blue"><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9z"/></svg></div><span class="lbl">Home_5G</span><span class="chev">›</span></div>
+                <div class="ios-row"><div class="ico blue"><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9z"/></svg></div><span class="lbl">Office_WiFi</span><span class="chev">›</span></div>
+                <div class="ios-row"><div class="ico gray"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z"/></svg></div><span class="lbl">其他网络…</span><span class="chev">›</span></div>
+              </div>
+              <div class="ios-field" style="margin-top:12px">
+                <label>密码</label>
+                <input type="password" value="••••••••" readonly />
+              </div>
+              <button class="ios-btn-primary">加入网络</button>
+            </div>
+          </div>
+
+          <!-- ③ Wait -->
+          <div class="screen" id="connect-wait">
+            <div class="ios-status"><span>9:41</span><span class="r"><span>5G</span><span class="ios-batt"></span></span></div>
+            <div class="ios-scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;text-align:center">
+              <div style="width:64px;height:64px;border-radius:50%;border:3px solid var(--ios-fill);border-top-color:var(--ios-blue);animation:spin 0.9s linear infinite;margin-bottom:24px"></div>
+              <h2 style="font-size:22px;font-weight:700">正在连接 WiFi</h2>
+              <p style="color:var(--ios-label);margin-top:8px;font-size:15px">Home_5G</p>
+              <p style="color:var(--ios-label);margin-top:24px;font-size:13px;line-height:1.5">设备正在尝试加入局域网，请保持蓝牙连接，通常需要 10–30 秒。</p>
+            </div>
+          </div>
+
+          <!-- Home -->
+          <div class="screen" id="home">
+            <div class="ios-status"><span>9:41</span><span class="r"><span>5G</span><span class="ios-batt"></span></span></div>
+            <div class="ios-large-title"><h1>控制台</h1><p>实时设备状态一览</p></div>
+            <div class="ios-scroll pad">
+              <div class="ios-accessory">
+                <div class="av"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7v10l10 5 10-5V7L12 2z"/></svg></div>
+                <div><h2>Cube-X</h2><div class="sub">192.168.1.42</div></div>
+                <div class="badge">在线</div>
+              </div>
+              <div class="ios-widgets">
+                <div class="ios-widget"><div><div class="wl">当前页面</div><div class="wv">表情</div></div></div>
+                <div class="ios-widget"><div><div class="wl">WiFi</div><div class="wv sm">已连接</div></div></div>
+                <div class="ios-widget"><div><div class="wl">蓝牙</div><div class="wv sm">已配对</div></div></div>
+                <div class="ios-widget"><div><div class="wl">轮询</div><div class="wv">3 秒</div></div></div>
+              </div>
+              <div class="ios-section-label">连接详情</div>
+              <div class="ios-group">
+                <div class="ios-row" style="--sep-left:56px"><div class="ico blue"><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9z"/></svg></div><span class="lbl">Wi-Fi 网络</span><span class="val">已连接</span><span class="chev">›</span></div>
+                <div class="ios-row" style="--sep-left:56px"><div class="ico indigo"><svg viewBox="0 0 24 24"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71z"/></svg></div><span class="lbl">蓝牙</span><span class="val">已配对</span><span class="chev">›</span></div>
+                <div class="ios-row" style="--sep-left:56px"><div class="ico green"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><span class="lbl">设备状态</span><span class="val green">正常</span></div>
+              </div>
+            </div>
+            <nav class="ios-tabbar">
+              <button class="on"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>首页</span></button>
+              <button><svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 9H4V9h16v6z"/></svg><span>遥控</span></button>
+              <button><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg><span>表情</span></button>
+              <button><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span>设置</span></button>
+            </nav>
+          </div>
+
+          <!-- Remote -->
+          <div class="screen" id="remote">
+            <div class="ios-status"><span>9:41</span><span class="r"><span>5G</span><span class="ios-batt"></span></span></div>
+            <div class="ios-title-block">
+              <div class="copy"><h1>遥控</h1><p>电机方向与 Cube 屏幕页面</p></div>
+              <span class="ios-pill">已连接</span>
+            </div>
+            <div class="ios-scroll pad">
+              <div class="ios-card-block" style="margin-top:4px">
+                <div class="head">页面切换</div>
+                <div class="sub">切换 Cube 屏幕显示的内容</div>
+                <div class="ios-page-grid">
+                  <button type="button" class="ios-page-tile"><span class="ico">🕐</span><span class="lbl">时钟</span></button>
+                  <button type="button" class="ios-page-tile"><span class="ico">₿</span><span class="lbl">加密</span></button>
+                  <button type="button" class="ios-page-tile"><span class="ico">☁️</span><span class="lbl">天气</span></button>
+                  <button type="button" class="ios-page-tile"><span class="ico">📈</span><span class="lbl">行情</span></button>
+                  <button type="button" class="ios-page-tile on"><span class="ico">😊</span><span class="lbl">表情</span><span class="dot"></span></button>
+                </div>
+              </div>
+              <div class="ios-card-block">
+                <div class="head">速度</div>
+                <div class="ios-speed-top">
+                  <div class="ios-speed-num"><span class="n">60</span><span class="u">%</span></div>
+                  <div class="ios-presets">
+                    <button type="button" class="ios-preset">慢</button>
+                    <button type="button" class="ios-preset on">中</button>
+                    <button type="button" class="ios-preset">快</button>
+                  </div>
+                </div>
+                <div class="ios-speed-bars"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="peak"></span><span class="peak"></span><span class="peak"></span><span class="peak"></span><span></span><span></span><span></span><span></span></div>
+                <div class="ios-slider-block"><input type="range" class="ios-slider" value="60" min="0" max="100" /></div>
+                <div class="ios-divider"></div>
+                <div class="ios-motor-head">
+                  <div class="head">电机控制</div>
+                </div>
+                <div class="ios-dpad-well">
+                  <div class="ios-dpad">
+                    <button type="button" class="ios-dpad-btn"><span class="arr">⌃</span><span class="tx">前</span></button>
+                    <div class="ios-dpad-mid">
+                      <button type="button" class="ios-dpad-btn left"><span class="arr">⌃</span><span class="tx">左</span></button>
+                      <button type="button" class="ios-dpad-stop"><span class="ico">■</span><span class="tx">停</span></button>
+                      <button type="button" class="ios-dpad-btn right"><span class="arr">⌃</span><span class="tx">右</span></button>
+                    </div>
+                    <button type="button" class="ios-dpad-btn back"><span class="arr">⌃</span><span class="tx">后</span></button>
+                  </div>
+                </div>
+                <p class="ios-footnote">按住方向键连续移动，松手即停</p>
+              </div>
+            </div>
+            <nav class="ios-tabbar">
+              <button><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>首页</span></button>
+              <button class="on"><svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 9H4V9h16v6z"/></svg><span>遥控</span></button>
+              <button><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg><span>表情</span></button>
+              <button><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span>设置</span></button>
+            </nav>
+          </div>
+
+          <!-- Expression -->
+          <div class="screen" id="expression">
+            <div class="ios-status"><span>9:41</span><span class="r"><span>5G</span><span class="ios-batt"></span></span></div>
+            <div class="ios-title-block">
+              <div class="copy"><h1>表情</h1><p>预览并同步到 Cube 屏幕</p></div>
+            </div>
+            <div class="ios-scroll pad">
+              <div class="ios-eye-wrap">
+                <div class="ios-eye-preview">
+                  <span class="live">LIVE</span>
+                  <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+                  <span class="mood-tag">开心</span>
+                  <span class="pv-label">预览</span>
+                </div>
+              </div>
+              <div class="ios-card-block">
+                <div class="head">心情</div>
+                <div class="ios-mood-grid" style="margin-top:12px">
+                  <button type="button" class="ios-mood-cell on"><span class="emo">😊</span>开心</button>
+                  <button type="button" class="ios-mood-cell"><span class="emo">😐</span>默认</button>
+                  <button type="button" class="ios-mood-cell"><span class="emo">😴</span>疲倦</button>
+                  <button type="button" class="ios-mood-cell"><span class="emo">😠</span>生气</button>
+                </div>
+              </div>
+              <div class="ios-card-block">
+                <div class="head">动画</div>
+                <div class="ios-anim-row" style="margin-top:12px">
+                  <button type="button" class="ios-anim-btn">眨眼</button>
+                  <button type="button" class="ios-anim-btn">困惑</button>
+                  <button type="button" class="ios-anim-btn">大笑</button>
+                </div>
+              </div>
+              <div class="ios-card-block">
+                <div class="head">视线</div>
+                <div class="ios-gaze" style="margin-top:12px">
+                  <button type="button">↖</button><button type="button">↑</button><button type="button">↗</button>
+                  <button type="button">←</button><button type="button" class="on">·</button><button type="button">→</button>
+                  <button type="button">↙</button><button type="button">↓</button><button type="button">↘</button>
+                </div>
+              </div>
+            </div>
+            <nav class="ios-tabbar">
+              <button><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>首页</span></button>
+              <button><svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 9H4V9h16v6z"/></svg><span>遥控</span></button>
+              <button class="on"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg><span>表情</span></button>
+              <button><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span>设置</span></button>
+            </nav>
+          </div>
+
+          <!-- Settings -->
+          <div class="screen" id="settings">
+            <div class="ios-status"><span>9:41</span><span class="r"><span>5G</span><span class="ios-batt"></span></span></div>
+            <div class="ios-large-title"><h1>设置</h1><p>网络、轮播与设备信息</p></div>
+            <div class="ios-scroll pad">
+              <div class="ios-group" style="margin-top:4px">
+                <div class="ios-row" style="--sep-left:56px"><div class="ico blue"><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9z"/></svg></div><span class="lbl">WiFi 配网</span><span class="chev">›</span></div>
+                <div class="ios-row" style="--sep-left:56px"><div class="ico indigo"><svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg></div><span class="lbl">轮播配置</span><span class="chev">›</span></div>
+              </div>
+              <div class="ios-section-label">设备信息</div>
+              <div class="ios-group">
+                <div class="ios-row"><span class="lbl">设备名称</span><span class="val">Cube-X</span></div>
+                <div class="ios-row"><span class="lbl">IP 地址</span><span class="val">192.168.1.42</span></div>
+                <div class="ios-row"><span class="lbl">固件版本</span><span class="val">1.0.0</span></div>
+                <div class="ios-row"><span class="lbl">蓝牙</span><span class="val green">已连接</span></div>
+              </div>
+              <div class="ios-section-label">关于</div>
+              <div class="ios-group">
+                <div class="ios-row"><span class="lbl">App 版本</span><span class="val">1.0.0</span></div>
+                <div class="ios-row"><span class="lbl">协议版本</span><span class="val">1.0</span></div>
+              </div>
+            </div>
+            <nav class="ios-tabbar">
+              <button><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>首页</span></button>
+              <button><svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 9H4V9h16v6z"/></svg><span>遥控</span></button>
+              <button><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg><span>表情</span></button>
+              <button class="on"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span>设置</span></button>
+            </nav>
+          </div>
+
+          <!-- Carousel -->
+          <div class="screen" id="carousel">
+            <div class="ios-status"><span>9:41</span><span class="r"><span>5G</span><span class="ios-batt"></span></span></div>
+            <div class="ios-nav"><button class="back">‹ 设置</button><span class="title">轮播配置</span><span style="width:60px"></span></div>
+            <div class="ios-scroll pad" style="padding-top:16px">
+              <div class="ios-seg">
+                <button>自动轮播</button>
+                <button class="on">固定页面</button>
+              </div>
+              <div class="ios-section-label">固定显示</div>
+              <div class="ios-group">
+                <div class="ios-row"><span class="lbl">时钟</span><span class="val"></span></div>
+                <div class="ios-row"><span class="lbl">加密货币</span><span class="val"></span></div>
+                <div class="ios-row"><span class="lbl">天气</span><span class="val"></span></div>
+                <div class="ios-row"><span class="lbl">行情</span><span class="val"></span></div>
+                <div class="ios-row"><span class="lbl">表情</span><span class="val green">✓</span></div>
+              </div>
+              <button class="ios-btn-primary">保存到设备</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="notes" id="notes">
+        <h2 id="notes-title">扫描蓝牙</h2>
+        <p class="flow" id="notes-flow">连接流程 → 主应用</p>
+        <p id="notes-desc">首次启动：请求蓝牙权限后扫描附近 Cube-X，列表项展示 RSSI，右侧「连接」进入配网。</p>
+        <ul id="notes-list">
+          <li>大标题区 + 步骤进度条（2 步）</li>
+          <li>Grouped List 设备行 + 彩色图标底</li>
+          <li>无 Tab Bar（全屏引导流）</li>
+        </ul>
+        <div class="token-row">
+          <span class="token">bg #F2F2F7</span>
+          <span class="token">blue #007AFF</span>
+          <span class="token">green #34C759</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const meta = {
+      'connect-scan': {
+        title: '扫描蓝牙',
+        flow: '连接流程 ① → WiFi 配网 → 主应用',
+        desc: '首次启动：请求蓝牙权限后扫描附近 Cube-X，列表项展示 RSSI，右侧「连接」进入配网。',
+        list: ['大标题区 + 步骤进度条（2 步）', 'Grouped List 设备行 + 彩色图标底', '无 Tab Bar（全屏引导流）']
+      },
+      'connect-wifi': {
+        title: 'WiFi 配网',
+        flow: '连接流程 ②',
+        desc: '展示设备扫描到的热点；选中后展开密码；支持「其他网络」手动 SSID。主按钮「加入网络」。',
+        list: ['Navigation Bar：返回 + 标题 + 刷新', 'Inset Grouped WiFi 列表', '密码输入在独立圆角白底区块']
+      },
+      'connect-wait': {
+        title: '等待联网',
+        flow: '连接流程 ③ → 进入主应用',
+        desc: '居中 Loading + 说明文案；成功后自动进入带 Tab 的主界面。',
+        list: ['无列表，减少干扰', '系统 Activity Indicator 样式', '完成后 dismiss 到首页']
+      },
+      home: {
+        title: '首页 · 控制台',
+        flow: '主应用 · Tab 1/4',
+        desc: '配件卡（设备名/IP/在线）+ 2×2 小组件 + 连接详情分组列表。',
+        list: ['Large Title 控制台', '毛玻璃 Tab Bar，选中 #007AFF', '小组件格替代原四宫格 DataCard']
+      },
+      remote: {
+        title: '遥控',
+        flow: '主应用 · Tab 2/4',
+        desc: '与 App 一致：页面三列宫格 → 速度区（大数字、慢中快、20 格条形图、滑块）→ 十字 D-Pad（蓝渐变方向键 + 橙色「停」圆角键）。',
+        list: ['5 个页面 tile（3 列）', '60% 大字 + 分段条', '前/左/停/右/后 十字布局']
+      },
+      expression: {
+        title: '表情',
+        flow: '主应用 · Tab 3/4',
+        desc: '屏幕边框预览 + 2×2 心情（选中为橙色强调）+ 动画三键 + 3×3 视线，与 expression_page 区块顺序一致。',
+        list: ['156pt 预览 + 像素网格', '开心/默认/疲倦/生气 四格', '分组白卡片承载各区块']
+      },
+      settings: {
+        title: '设置',
+        flow: '主应用 · Tab 4/4',
+        desc: '分组列表：配网入口、轮播配置；设备信息只读；关于版本号。',
+        list: ['Section 小标题（灰色 caps）', '每行 44pt 最小高度', '跳转子页带 ‹ 返回导航栏']
+      },
+      carousel: {
+        title: '轮播配置',
+        flow: '设置 → 子页面',
+        desc: 'Segmented Control 切换轮播/固定；固定模式下单选页面列表；底部主按钮保存。',
+        list: ['iOS Segmented Control 样式', '单选用绿色 ✓', '无 Tab Bar']
+      }
+    };
+
+    const picker = document.querySelector('.picker');
+    const screens = document.querySelectorAll('.screen');
+    picker.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-screen]');
+      if (!btn) return;
+      const id = btn.dataset.screen;
+      picker.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      screens.forEach(s => s.classList.toggle('active', s.id === id));
+      const m = meta[id];
+      if (m) {
+        document.getElementById('notes-title').textContent = m.title;
+        document.getElementById('notes-flow').textContent = m.flow;
+        document.getElementById('notes-desc').textContent = m.desc;
+        document.getElementById('notes-list').innerHTML = m.list.map(li => `<li>${li}</li>`).join('');
+      }
+    });
+  </script>
+</body>
+</html>

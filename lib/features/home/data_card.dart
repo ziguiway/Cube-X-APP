@@ -4,7 +4,7 @@ import '../../design/colors.dart';
 import '../../design/components.dart';
 import '../../design/decorations.dart';
 
-/// Bento metric tile with icon badge, accent stripe, and emphasized value.
+/// Metric tile with icon badge, accent stripe, and emphasized value.
 class DataCard extends StatelessWidget {
   const DataCard({
     super.key,
@@ -78,22 +78,24 @@ class DataCard extends StatelessWidget {
                   const Spacer(),
                   Text(
                     value,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: valueColor ?? AppColors.textPrimary,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.3,
+                          height: 1.15,
                         ),
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 4),
                     Text(
                       subtitle!,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: AppColors.textSecondary,
+                            height: 1.2,
                           ),
                     ),
                   ],

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cube-X · UI 概念稿</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Josefin+Sans:wght@600;700&family=Orbitron:wght@500;700;900&family=Outfit:wght@400;600;700&family=Playfair+Display:wght@700&family=Righteous&family=Syne:wght@700;800&family=VT323&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --page-bg:#0c0c10; --page-text:#e8e6e3; --page-muted:#7a7880; --brand-accent:#e94560; --frame-w:390px; --frame-h:844px; }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--page-bg);color:var(--page-text);min-height:100vh}
+    .showcase{max-width:1400px;margin:0 auto;padding:48px 24px 80px}
+    .showcase-header{text-align:center;margin-bottom:48px;animation:fadeUp .8s ease both}
+    .showcase-header .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--brand-accent);margin-bottom:12px}
+    .showcase-header h1{font-family:'Syne',sans-serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:12px}
+    .showcase-header p{color:var(--page-muted);font-size:15px;max-width:520px;margin:0 auto;line-height:1.6}
+    .concept-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:40px;animation:fadeUp .8s .1s ease both}
+    .concept-nav button{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;padding:10px 18px;border:1px solid #2a2a32;background:#141418;color:var(--page-muted);border-radius:100px;cursor:pointer;transition:all .25s}
+    .concept-nav button:hover{border-color:#444;color:var(--page-text)}
+    .concept-nav button.active{background:var(--brand-accent);border-color:var(--brand-accent);color:#fff}
+    .concept-stage{display:none;grid-template-columns:1fr;gap:40px;align-items:start;justify-items:center;animation:fadeIn .5s ease both}
+    .concept-stage.active{display:grid}
+    @media(min-width:960px){.concept-stage{grid-template-columns:auto 1fr;justify-items:stretch;align-items:center}}
+    .phone-shell{position:relative;width:var(--frame-w);height:var(--frame-h);border-radius:48px;padding:12px;background:linear-gradient(145deg,#2a2a32,#111114);box-shadow:0 0 0 1px rgba(255,255,255,.06),0 40px 80px -20px rgba(0,0,0,.7);flex-shrink:0}
+    .phone-shell::before{content:'';position:absolute;top:18px;left:50%;transform:translateX(-50%);width:120px;height:28px;background:#0a0a0c;border-radius:20px;z-index:100}
+    .phone-screen{width:100%;height:100%;border-radius:38px;overflow:hidden;position:relative}
+    .concept-notes{max-width:420px;padding:8px 0}
+    .concept-notes h2{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;margin-bottom:8px}
+    .concept-notes .tagline{font-family:'Instrument Serif',serif;font-style:italic;font-size:1.1rem;color:var(--brand-accent);margin-bottom:20px}
+    .concept-notes p{color:var(--page-muted);font-size:14px;line-height:1.7;margin-bottom:20px}
+    .concept-notes ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+    .concept-notes li{font-size:13px;color:#a8a6ad;padding-left:16px;position:relative}
+    .concept-notes li::before{content:'→';position:absolute;left:0;color:var(--brand-accent);font-family:'IBM Plex Mono',monospace;font-size:11px}
+    .swatches{display:flex;gap:8px;margin-top:24px}
+    .swatch{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.1)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+    @keyframes scanline{0%{transform:translateY(-100%)}100%{transform:translateY(100vh)}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    @keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+    @keyframes spin-slow{to{transform:rotate(360deg)}}
+    @keyframes glow-pulse{0%,100%{box-shadow:0 0 20px rgba(255,113,206,.4)}50%{box-shadow:0 0 40px rgba(1,205,254,.5)}}
+
+    /* A Industrial */
+    .c-a{--bg:#e8e4dc;--ink:#1a1a2e;--accent:#e94560;--grid:#c8c4bc;font-family:'IBM Plex Mono',monospace;background:var(--bg);color:var(--ink);height:100%;display:flex;flex-direction:column;position:relative}
+    .c-a::before{content:'';position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;opacity:.35;pointer-events:none}
+    .c-a-header{padding:52px 20px 16px;border-bottom:3px solid var(--ink);position:relative;z-index:1}
+    .c-a-header .label{font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+    .c-a-header h1{font-family:'Archivo Black',sans-serif;font-size:28px;line-height:1}
+    .c-a-badge{position:absolute;top:52px;right:20px;border:2px solid var(--ink);padding:6px 10px;font-size:10px;font-weight:600;display:flex;align-items:center;gap:6px}
+    .c-a-badge .dot{width:8px;height:8px;background:#00c853;animation:pulse-dot 2s infinite}
+    .c-a-hero{margin:16px;border:3px solid var(--ink);background:var(--ink);color:#e8e4dc;padding:20px;position:relative;z-index:1}
+    .c-a-hero::after{content:'CUBE-X';position:absolute;bottom:8px;right:12px;font-size:48px;font-family:'Archivo Black',sans-serif;opacity:.06}
+    .c-a-hero .device-id{font-size:10px;letter-spacing:.15em;opacity:.6;margin-bottom:8px}
+    .c-a-hero .name{font-family:'Archivo Black',sans-serif;font-size:22px;margin-bottom:4px}
+    .c-a-hero .ip{font-size:11px;color:var(--accent)}
+    .c-a-hero .status-row{display:flex;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.15)}
+    .c-a-hero .stat .val{font-size:16px;font-weight:600}
+    .c-a-hero .stat .lbl{font-size:8px;letter-spacing:.12em;opacity:.5;margin-top:2px}
+    .c-a-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:0 16px;border:3px solid var(--ink);position:relative;z-index:1;flex:1}
+    .c-a-cell{background:#fff;padding:14px;border:1px solid var(--ink)}
+    .c-a-cell .k{font-size:8px;letter-spacing:.15em;opacity:.5;margin-bottom:6px}
+    .c-a-cell .v{font-size:15px;font-weight:600}
+    .c-a-cell .v.ok{color:#00c853}
+    .c-a-nav{display:flex;border-top:3px solid var(--ink);margin-top:auto;position:relative;z-index:1}
+    .c-a-nav button{flex:1;padding:18px 4px 28px;background:#fff;border:none;border-right:2px solid var(--ink);font-family:inherit;font-size:9px;letter-spacing:.08em;color:var(--ink);cursor:pointer;opacity:.5}
+    .c-a-nav button:last-child{border-right:none}
+    .c-a-nav button.active{background:var(--accent);color:#fff;opacity:1;font-weight:600}
+
+    /* B Soft */
+    .c-b{--bg:#faf6f0;--card:#fff;--text:#3d3832;--muted:#9a9288;--accent:#ff6b6b;font-family:'Zen Maru Gothic',sans-serif;background:var(--bg);color:var(--text);height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    .c-b-blob1,.c-b-blob2{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none}
+    .c-b-blob1{width:200px;height:200px;background:rgba(255,200,180,.5);top:-40px;right:-60px}
+    .c-b-blob2{width:160px;height:160px;background:rgba(184,169,232,.35);bottom:120px;left:-40px}
+    .c-b-top{padding:52px 24px 8px;position:relative;z-index:1}
+    .c-b-greeting{font-size:14px;color:var(--muted);font-weight:500}
+    .c-b-top h1{font-size:26px;font-weight:900;margin-top:4px}
+    .c-b-mascot-area{margin:8px 24px 16px;background:linear-gradient(160deg,#fff,#fff5f0);border-radius:32px;padding:24px;box-shadow:0 8px 32px rgba(61,56,50,.08);position:relative;z-index:1;display:flex;align-items:center;gap:20px}
+    .c-b-cube{width:72px;height:72px;background:linear-gradient(135deg,#1a1a2e,#2d2d4a);border-radius:20px;display:flex;align-items:center;justify-content:center;animation:float 4s ease-in-out infinite;box-shadow:0 12px 24px rgba(26,26,46,.25)}
+    .c-b-cube .face{display:grid;grid-template-columns:repeat(2,8px);gap:6px}
+    .c-b-cube .eye{width:8px;height:10px;background:var(--accent);border-radius:50%}
+    .c-b-device-info h2{font-size:18px;font-weight:700}
+    .c-b-device-info .status-pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 14px;background:#e8f9ee;border-radius:100px;font-size:12px;font-weight:700;color:#2d8a56}
+    .c-b-device-info .status-pill .dot{width:7px;height:7px;background:#00c853;border-radius:50%}
+    .c-b-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 24px;flex:1;position:relative;z-index:1;align-content:start}
+    .c-b-card{background:var(--card);border-radius:24px;padding:16px;box-shadow:0 4px 16px rgba(61,56,50,.06)}
+    .c-b-card.wide{grid-column:span 2;display:flex;align-items:center;gap:16px}
+    .c-b-card .icon{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+    .c-b-card .icon.wifi{background:#eff6ff}.c-b-card .icon.ble{background:#ffe8ec}.c-b-card .icon.page{background:#f3f0ff}.c-b-card .icon.live{background:#e8f9ee}
+    .c-b-card .lbl{font-size:11px;color:var(--muted)}.c-b-card .val{font-size:15px;font-weight:700;margin-top:2px}.c-b-card .val.green{color:#00c853}
+    .c-b-nav{margin:12px 20px 28px;background:#fff;border-radius:100px;padding:6px;display:flex;box-shadow:0 8px 32px rgba(61,56,50,.1);position:relative;z-index:1}
+    .c-b-nav button{flex:1;padding:12px 4px;border:none;background:transparent;border-radius:100px;font-family:inherit;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+    .c-b-nav button .ico{font-size:18px}.c-b-nav button.active{background:var(--text);color:#fff}
+
+    /* C HUD */
+    .c-c{--bg:#050810;--cyan:#00f0ff;--magenta:#ff2d6a;font-family:'IBM Plex Mono',monospace;background:var(--bg);color:var(--cyan);height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    .c-c::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,240,255,.02) 2px,rgba(0,240,255,.02) 4px);pointer-events:none;z-index:10}
+    .c-c-scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.3;animation:scanline 6s linear infinite;z-index:11;pointer-events:none}
+    .c-c-corner{position:absolute;width:20px;height:20px;border-color:var(--cyan);border-style:solid;opacity:.4;z-index:5}
+    .c-c-corner.tl{top:44px;left:16px;border-width:2px 0 0 2px}.c-c-corner.tr{top:44px;right:16px;border-width:2px 2px 0 0}
+    .c-c-corner.bl{bottom:100px;left:16px;border-width:0 0 2px 2px}.c-c-corner.br{bottom:100px;right:16px;border-width:0 2px 2px 0}
+    .c-c-header{padding:52px 20px 12px;display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:2}
+    .c-c-header h1{font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.3em;font-weight:700;text-shadow:0 0 20px rgba(0,240,255,.5)}
+    .c-c-header .time{font-size:10px;color:rgba(0,240,255,.5)}
+    .c-c-radar{margin:8px 20px;height:140px;border:1px solid rgba(0,240,255,.25);position:relative;z-index:2;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at center,rgba(0,240,255,.05) 0%,transparent 70%)}
+    .c-c-radar::before,.c-c-radar::after{content:'';position:absolute;border:1px solid rgba(0,240,255,.15);border-radius:50%}
+    .c-c-radar::before{width:80px;height:80px}.c-c-radar::after{width:120px;height:120px}
+    .c-c-core{width:56px;height:56px;border:2px solid var(--cyan);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(0,240,255,.3);z-index:1}
+    .c-c-core .name{font-family:'Syne',sans-serif;font-size:9px;font-weight:800;letter-spacing:.1em}
+    .c-c-core .state{font-size:8px;color:#00c853;margin-top:2px;text-shadow:0 0 8px #00c853}
+    .c-c-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:12px 20px;border:1px solid rgba(0,240,255,.2);position:relative;z-index:2}
+    .c-c-metric{padding:12px 8px;text-align:center;background:rgba(0,240,255,.03);border:1px solid rgba(0,240,255,.1)}
+    .c-c-metric .lbl{font-size:7px;letter-spacing:.1em;opacity:.5;margin-bottom:4px}.c-c-metric .val{font-size:10px;font-weight:600}
+    .c-c-metric .val.hi{color:var(--magenta);text-shadow:0 0 10px var(--magenta)}
+    .c-c-log{flex:1;margin:0 20px;padding:12px;border:1px solid rgba(0,240,255,.15);font-size:9px;line-height:1.8;color:rgba(0,240,255,.6);position:relative;z-index:2}
+    .c-c-log .line.hi{color:var(--cyan)}.c-c-log .line.warn{color:var(--magenta)}
+    .c-c-nav{display:flex;margin:12px 20px 28px;gap:4px;position:relative;z-index:2}
+    .c-c-nav button{flex:1;padding:14px 4px;background:transparent;border:1px solid rgba(0,240,255,.2);color:rgba(0,240,255,.4);font-family:inherit;font-size:8px;letter-spacing:.08em;cursor:pointer}
+    .c-c-nav button.active{background:rgba(0,240,255,.1);border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 20px rgba(0,240,255,.2)}
+
+    /* D Editorial */
+    .c-d{--bg:#f5f2eb;--ink:#1a1a2e;--accent:#e94560;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);height:100%;display:flex;flex-direction:column}
+    .c-d-stripe{height:6px;background:linear-gradient(90deg,var(--ink) 0%,var(--ink) 60%,var(--accent) 60%,var(--accent) 100%)}
+    .c-d-header{padding:48px 28px 24px}
+    .c-d-header .issue{font-family:'Instrument Serif',serif;font-style:italic;font-size:13px;color:var(--accent);margin-bottom:8px}
+    .c-d-header h1{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;line-height:1.05}
+    .c-d-header .sub{margin-top:12px;font-size:13px;color:#5c6370;max-width:240px;line-height:1.5}
+    .c-d-feature{margin:0 28px;background:var(--ink);color:#f5f2eb;padding:28px;position:relative;overflow:hidden}
+    .c-d-feature::before{content:'01';position:absolute;top:-20px;right:16px;font-family:'Playfair Display',serif;font-size:120px;font-weight:700;opacity:.06;line-height:1}
+    .c-d-feature .overline{font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.5;margin-bottom:12px}
+    .c-d-feature h2{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;margin-bottom:8px}
+    .c-d-feature .meta{display:flex;gap:24px;margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12)}
+    .c-d-feature .meta-item .lbl{font-size:10px;letter-spacing:.1em;opacity:.45;text-transform:uppercase}
+    .c-d-feature .meta-item .val{font-size:14px;margin-top:4px;font-weight:600}.c-d-feature .meta-item .val.live{color:#7ec8a3}
+    .c-d-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--ink);margin:20px 28px 0}
+    .c-d-stat{background:var(--bg);padding:20px}.c-d-stat:nth-child(odd){border-right:1px solid rgba(26,26,46,.08)}
+    .c-d-stat .lbl{font-size:11px;color:#5c6370}.c-d-stat .val{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-top:6px}
+    .c-d-nav{margin-top:auto;display:flex;border-top:1px solid rgba(26,26,46,.12);padding-bottom:24px}
+    .c-d-nav button{flex:1;padding:20px 8px;background:none;border:none;font-family:inherit;font-size:11px;font-weight:600;color:#949ba8;cursor:pointer;position:relative}
+    .c-d-nav button.active{color:var(--ink)}.c-d-nav button.active::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:24px;height:2px;background:var(--accent)}
+
+    /* E Aurora */
+    .c-e{--text:#f0f0f5;--muted:rgba(240,240,245,.55);font-family:'Outfit',sans-serif;background:#0d0d14;color:var(--text);height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    .c-e-mesh{position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 20% 10%,rgba(233,69,96,.35) 0%,transparent 50%),radial-gradient(ellipse 60% 40% at 80% 30%,rgba(59,130,246,.25) 0%,transparent 50%),radial-gradient(ellipse 50% 60% at 50% 90%,rgba(126,200,163,.15) 0%,transparent 50%),#0d0d14}
+    .c-e-grain{position:absolute;inset:0;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");pointer-events:none}
+    .c-e-content{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;padding:52px 20px 0}
+    .c-e-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+    .c-e-header h1{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;letter-spacing:-.03em;background:linear-gradient(135deg,#fff 30%,rgba(255,255,255,.6));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .c-e-header .live-tag{display:flex;align-items:center;gap:6px;padding:8px 14px;background:rgba(255,255,255,.08);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.12);border-radius:100px;font-size:12px;font-weight:600}
+    .c-e-header .live-tag .dot{width:8px;height:8px;background:#00c853;border-radius:50%;box-shadow:0 0 12px #00c853;animation:pulse-dot 2s infinite}
+    .c-e-glass-hero{background:rgba(255,255,255,.06);backdrop-filter:blur(40px);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:24px;margin-bottom:16px;position:relative;overflow:hidden}
+    .c-e-glass-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent)}
+    .c-e-glass-hero .row{display:flex;align-items:center;gap:16px}
+    .c-e-avatar{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,rgba(233,69,96,.4),rgba(59,130,246,.3));border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:24px}
+    .c-e-glass-hero h2{font-size:20px;font-weight:700}.c-e-glass-hero .ip{font-size:12px;color:var(--muted);margin-top:4px}
+    .c-e-shimmer{margin-top:16px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);background-size:200% 100%;animation:shimmer 3s linear infinite}
+    .c-e-bento{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;align-content:start}
+    .c-e-tile{background:rgba(255,255,255,.05);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:16px}
+    .c-e-tile .lbl{font-size:11px;color:var(--muted)}.c-e-tile .val{font-size:17px;font-weight:700;margin-top:6px}
+    .c-e-tile .val.accent{color:#ff6b6b}.c-e-tile .val.blue{color:#60a5fa}.c-e-tile .val.green{color:#4ade80}
+    .c-e-tile.tall{grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between}
+    .c-e-tile.tall .big{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;line-height:1;opacity:.15}
+    .c-e-nav{margin:16px -4px 28px;display:flex;gap:6px;padding:6px;background:rgba(255,255,255,.06);backdrop-filter:blur(32px);border:1px solid rgba(255,255,255,.1);border-radius:100px}
+    .c-e-nav button{flex:1;padding:12px 4px;border:none;background:transparent;border-radius:100px;font-family:inherit;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer}
+    .c-e-nav button.active{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+
+    /* F Bauhaus */
+    .c-f{--red:#e94560;--yellow:#f5c518;--blue:#2563eb;--black:#0a0a0a;--white:#fafafa;font-family:'Josefin Sans',sans-serif;background:var(--white);color:var(--black);height:100%;display:flex;flex-direction:column}
+    .c-f-header{padding:52px 20px 12px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid var(--black)}
+    .c-f-header h1{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:.04em;line-height:.9}
+    .c-f-shapes{display:flex;gap:6px;align-items:center}
+    .c-f-shapes span{display:block}.c-f-shapes .c{width:14px;height:14px;border-radius:50%;background:var(--red)}
+    .c-f-shapes .t{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:14px solid var(--yellow)}
+    .c-f-shapes .sq{width:12px;height:12px;background:var(--blue)}
+    .c-f-hero{margin:16px;background:var(--black);color:var(--white);padding:0;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 80px}
+    .c-f-hero-main{padding:20px}
+    .c-f-hero-main .lbl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--yellow)}
+    .c-f-hero-main h2{font-family:'Bebas Neue',sans-serif;font-size:32px;margin:6px 0}
+    .c-f-hero-main .ip{font-size:12px;opacity:.7}
+    .c-f-hero-side{background:var(--red);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:12px}
+    .c-f-hero-side .dot{width:10px;height:10px;background:var(--white);border-radius:50%;animation:pulse-dot 2s infinite}
+    .c-f-hero-side span{font-size:10px;font-weight:700;letter-spacing:.1em;writing-mode:vertical-rl}
+    .c-f-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 16px;border:4px solid var(--black);flex:1}
+    .c-f-cell{padding:16px;border:2px solid var(--black);position:relative}
+    .c-f-cell:nth-child(1){background:var(--yellow)}.c-f-cell:nth-child(2){background:var(--white)}
+    .c-f-cell:nth-child(3){background:var(--white)}.c-f-cell:nth-child(4){background:var(--blue);color:var(--white)}
+    .c-f-cell .k{font-size:9px;letter-spacing:.15em;font-weight:700;margin-bottom:6px}
+    .c-f-cell .v{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.02em}
+    .c-f-nav{display:grid;grid-template-columns:repeat(4,1fr);margin-top:auto;border-top:4px solid var(--black)}
+    .c-f-nav button{padding:20px 4px 28px;border:none;background:var(--white);border-right:2px solid var(--black);font-family:'Josefin Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:.06em;cursor:pointer;color:var(--black)}
+    .c-f-nav button:last-child{border-right:none}.c-f-nav button.active{background:var(--red);color:var(--white)}
+
+    /* G Vaporwave */
+    .c-g{font-family:'Orbitron',sans-serif;background:linear-gradient(180deg,#1a0533 0%,#2d1b4e 40%,#ff71ce 85%,#01cdfe 100%);color:#fff;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    .c-g-sun{position:absolute;bottom:28%;left:50%;transform:translateX(-50%);width:200px;height:200px;background:linear-gradient(180deg,#ff9a00,#ff2079);border-radius:50%;mask:linear-gradient(#000 0 0);-webkit-mask:radial-gradient(circle at 50% 100%,transparent 45%,#000 46%);box-shadow:0 0 60px rgba(255,32,121,.5)}
+    .c-g-sun::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent,transparent 8px,rgba(0,0,0,.15) 8px,rgba(0,0,0,.15) 16px);border-radius:50%}
+    .c-g-grid-floor{position:absolute;bottom:0;left:-50%;right:-50%;height:45%;background:linear-gradient(transparent,rgba(1,205,254,.15));transform:perspective(200px) rotateX(60deg);background-image:linear-gradient(rgba(1,205,254,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(1,205,254,.4) 1px,transparent 1px);background-size:40px 40px}
+    .c-g-content{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;padding:52px 20px 0}
+    .c-g-header h1{font-family:'Righteous',sans-serif;font-size:22px;text-shadow:0 0 20px #ff71ce,2px 2px 0 #01cdfe;letter-spacing:.05em}
+    .c-g-header .sub{font-size:9px;letter-spacing:.25em;opacity:.7;margin-top:4px}
+    .c-g-hero{margin-top:16px;background:rgba(0,0,0,.35);border:2px solid #ff71ce;box-shadow:0 0 30px rgba(255,113,206,.3),inset 0 0 20px rgba(1,205,254,.1);padding:20px;animation:glow-pulse 4s ease-in-out infinite}
+    .c-g-hero h2{font-family:'Righteous',sans-serif;font-size:26px;background:linear-gradient(90deg,#ff71ce,#01cdfe);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .c-g-hero .ip{font-size:11px;color:#01cdfe;margin-top:6px;font-variant-numeric:tabular-nums}
+    .c-g-hero .tag{display:inline-block;margin-top:12px;padding:4px 12px;border:1px solid #01cdfe;font-size:9px;letter-spacing:.15em;color:#01cdfe}
+    .c-g-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;flex:1;align-content:start}
+    .c-g-stat{background:rgba(26,5,51,.6);border:1px solid rgba(255,113,206,.4);padding:14px;backdrop-filter:blur(8px)}
+    .c-g-stat .lbl{font-size:8px;letter-spacing:.12em;color:#ff71ce;margin-bottom:4px}
+    .c-g-stat .val{font-size:14px;font-weight:700}.c-g-stat .val.hi{color:#01cdfe;text-shadow:0 0 10px #01cdfe}
+    .c-g-nav{margin:12px 0 28px;display:flex;gap:4px;position:relative;z-index:2}
+    .c-g-nav button{flex:1;padding:14px 2px;background:rgba(0,0,0,.5);border:1px solid #ff71ce;color:#ff71ce;font-family:inherit;font-size:8px;letter-spacing:.06em;cursor:pointer}
+    .c-g-nav button.active{background:linear-gradient(135deg,#ff71ce,#01cdfe);border-color:transparent;color:#1a0533;font-weight:700}
+
+    /* H Neumorphic */
+    .c-h{--bg:#e4e9f0;--text:#4a5568;--accent:#e94560;--shadow-d:#c8ccd4;--shadow-l:#ffffff;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);height:100%;display:flex;flex-direction:column}
+    .c-h-header{padding:52px 24px 8px}
+    .c-h-header h1{font-size:24px;font-weight:700;color:#2d3748}
+    .c-h-header p{font-size:13px;color:#718096;margin-top:4px}
+    .c-h-hero{margin:12px 24px;padding:24px;border-radius:28px;background:var(--bg);box-shadow:12px 12px 24px var(--shadow-d),-12px -12px 24px var(--shadow-l)}
+    .c-h-hero .row{display:flex;align-items:center;gap:16px}
+    .c-h-orb{width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,#f0f4fa,#d8dde6);box-shadow:inset 4px 4px 8px var(--shadow-d),inset -4px -4px 8px var(--shadow-l);display:flex;align-items:center;justify-content:center;font-size:22px}
+    .c-h-hero h2{font-size:18px;font-weight:700;color:#2d3748}
+    .c-h-hero .ip{font-size:12px;margin-top:4px}
+    .c-h-pill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 16px;border-radius:100px;background:var(--bg);box-shadow:inset 3px 3px 6px var(--shadow-d),inset -3px -3px 6px var(--shadow-l);font-size:11px;font-weight:600;color:#00a86b}
+    .c-h-pill .dot{width:6px;height:6px;background:#00c853;border-radius:50%}
+    .c-h-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:8px 24px;flex:1;align-content:start}
+    .c-h-tile{padding:18px;border-radius:22px;background:var(--bg);box-shadow:8px 8px 16px var(--shadow-d),-8px -8px 16px var(--shadow-l)}
+    .c-h-tile:active{box-shadow:inset 6px 6px 12px var(--shadow-d),inset -6px -6px 12px var(--shadow-l)}
+    .c-h-tile .lbl{font-size:11px;color:#718096}.c-h-tile .val{font-size:16px;font-weight:700;color:#2d3748;margin-top:6px}
+    .c-h-tile .val.ok{color:#00a86b}
+    .c-h-nav{margin:8px 24px 28px;padding:8px;border-radius:100px;background:var(--bg);box-shadow:8px 8px 20px var(--shadow-d),-8px -8px 20px var(--shadow-l);display:flex}
+    .c-h-nav button{flex:1;padding:12px 4px;border:none;background:transparent;border-radius:100px;font-family:inherit;font-size:11px;font-weight:600;color:#718096;cursor:pointer}
+    .c-h-nav button.active{background:var(--bg);box-shadow:inset 4px 4px 8px var(--shadow-d),inset -4px -4px 8px var(--shadow-l);color:var(--accent)}
+
+    /* I CRT Amber */
+    .c-i{font-family:'VT323',monospace;background:#0c0800;color:#ffb000;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    .c-i::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.55) 100%);pointer-events:none;z-index:5}
+    .c-i::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0,rgba(0,0,0,.12) 1px,transparent 1px,transparent 3px);pointer-events:none;z-index:6}
+    .c-i-screen{margin:8px;flex:1;display:flex;flex-direction:column;border:3px solid #3d2800;border-radius:12px;background:#120e00;box-shadow:inset 0 0 80px rgba(255,176,0,.08),0 0 40px rgba(255,176,0,.15);padding:44px 16px 16px;position:relative}
+    .c-i-screen .crt-label{position:absolute;top:12px;left:16px;font-size:14px;letter-spacing:.15em;text-shadow:0 0 10px #ffb000}
+    .c-i-screen .crt-time{position:absolute;top:12px;right:16px;font-size:14px;opacity:.6}
+    .c-i-block{margin-bottom:20px;text-shadow:0 0 8px rgba(255,176,0,.6)}
+    .c-i-block .prompt{color:#996800;margin-right:6px}
+    .c-i-block .line{font-size:18px;line-height:1.4}
+    .c-i-block .line.dim{opacity:.45;font-size:16px}
+    .c-i-block .line.bright{color:#ffe066;text-shadow:0 0 12px #ffb000}
+    .c-i-divider{border-top:1px dashed rgba(255,176,0,.25);margin:16px 0}
+    .c-i-table{width:100%;font-size:17px;border-collapse:collapse}
+    .c-i-table td{padding:6px 0;border-bottom:1px dotted rgba(255,176,0,.15)}
+    .c-i-table td:last-child{text-align:right;color:#ffe066}
+    .c-i-cursor{display:inline-block;width:10px;height:18px;background:#ffb000;animation:pulse-dot 1s step-end infinite;vertical-align:text-bottom;margin-left:2px}
+    .c-i-nav{display:flex;border-top:2px solid #3d2800;margin:0 8px 20px;background:#120e00}
+    .c-i-nav button{flex:1;padding:16px 4px;background:transparent;border:none;border-right:1px solid #3d2800;color:rgba(255,176,0,.4);font-family:inherit;font-size:16px;letter-spacing:.05em;cursor:pointer}
+    .c-i-nav button:last-child{border-right:none}
+    .c-i-nav button.active{color:#ffb000;text-shadow:0 0 10px #ffb000;background:rgba(255,176,0,.06)}
+
+    /* J Apple Light (iOS HIG) */
+    .c-j{
+      --bg:#f2f2f7;--card:#fff;--label:#8e8e93;--sep:rgba(60,60,67,.12);--blue:#007aff;--green:#34c759;--text:#000;
+      font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Helvetica Neue',sans-serif;
+      background:var(--bg);color:var(--text);height:100%;display:flex;flex-direction:column;
+      -webkit-font-smoothing:antialiased;
+    }
+    .c-j-status{padding:14px 28px 0;display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+    .c-j-status .right{display:flex;gap:6px;align-items:center}
+    .c-j-status .pill{width:22px;height:12px;border:1.5px solid currentColor;border-radius:3px;opacity:.35;position:relative}
+    .c-j-status .pill::after{content:'';position:absolute;right:1px;top:1px;bottom:1px;width:40%;background:currentColor;border-radius:1px}
+    .c-j-scroll{flex:1;overflow-y:auto;padding-bottom:8px}
+    .c-j-large-title{padding:8px 20px 12px}
+    .c-j-large-title h1{font-size:34px;font-weight:700;letter-spacing:.01em;line-height:1.1}
+    .c-j-large-title p{font-size:15px;color:var(--label);margin-top:6px}
+    .c-j-accessory{margin:0 16px 20px;background:var(--card);border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+    .c-j-accessory .icon-wrap{width:52px;height:52px;border-radius:14px;background:linear-gradient(145deg,#1a1a2e,#2d2d50);display:flex;align-items:center;justify-content:center;color:#fff}
+    .c-j-accessory .icon-wrap svg{width:28px;height:28px;opacity:.95}
+    .c-j-accessory .info{flex:1;min-width:0}
+    .c-j-accessory .info h2{font-size:17px;font-weight:600}
+    .c-j-accessory .info .sub{font-size:13px;color:var(--label);margin-top:2px}
+    .c-j-accessory .badge{font-size:13px;font-weight:600;color:var(--green);white-space:nowrap}
+    .c-j-section{margin:0 16px 20px}
+    .c-j-section .sec-label{font-size:13px;color:var(--label);text-transform:uppercase;letter-spacing:-.01em;margin:0 16px 8px;font-weight:400}
+    .c-j-group{background:var(--card);border-radius:12px;overflow:hidden}
+    .c-j-row{display:flex;align-items:center;padding:11px 16px;min-height:44px;position:relative}
+    .c-j-row:not(:last-child)::after{content:'';position:absolute;left:56px;right:0;bottom:0;height:.5px;background:var(--sep)}
+    .c-j-row .sf{width:29px;height:29px;border-radius:7px;display:flex;align-items:center;justify-content:center;margin-right:12px;flex-shrink:0}
+    .c-j-row .sf.blue{background:#007aff}.c-j-row .sf.green{background:#34c759}.c-j-row .sf.indigo{background:#5856d6}.c-j-row .sf.orange{background:#ff9500}
+    .c-j-row .sf svg{width:17px;height:17px;fill:#fff}
+    .c-j-row .label{flex:1;font-size:17px}
+    .c-j-row .value{font-size:17px;color:var(--label);margin-right:6px}
+    .c-j-row .chev{color:#c7c7cc;font-size:20px;font-weight:300;line-height:1}
+    .c-j-widgets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 20px}
+    .c-j-widget{background:var(--card);border-radius:20px;padding:14px;min-height:100px;display:flex;flex-direction:column;justify-content:space-between}
+    .c-j-widget .w-lbl{font-size:13px;color:var(--label);font-weight:500}
+    .c-j-widget .w-val{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-top:4px}
+    .c-j-widget .w-val.sm{font-size:15px;font-weight:600;color:var(--green)}
+    .c-j-widget .w-icon{align-self:flex-end;width:28px;height:28px;opacity:.25}
+    .c-j-tabbar{margin-top:auto;background:rgba(249,249,249,.94);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid rgba(0,0,0,.12);padding:6px 0 24px;display:flex}
+    .c-j-tabbar button{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;color:var(--label)}
+    .c-j-tabbar button svg{width:24px;height:24px;fill:currentColor}
+    .c-j-tabbar button span{font-size:10px;font-weight:500;letter-spacing:-.01em}
+    .c-j-tabbar button.active{color:var(--blue)}
+
+    /* K Apple Dark */
+    .c-k{
+      --bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--label:#8e8e93;--sep:rgba(84,84,88,.65);--blue:#0a84ff;--green:#30d158;--text:#fff;
+      font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',sans-serif;
+      background:var(--bg);color:var(--text);height:100%;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;
+    }
+    .c-k-status{padding:14px 28px 0;display:flex;justify-content:space-between;font-size:15px;font-weight:600;color:#fff}
+    .c-k-status .right{display:flex;gap:6px;align-items:center}
+    .c-k-status .pill{width:22px;height:12px;border:1.5px solid #fff;border-radius:3px;opacity:.5;position:relative}
+    .c-k-status .pill::after{content:'';position:absolute;right:1px;top:1px;bottom:1px;width:55%;background:#30d158;border-radius:1px}
+    .c-k-scroll{flex:1;overflow-y:auto}
+    .c-k-nav-bar{padding:4px 8px 0;display:flex;justify-content:space-between;align-items:center}
+    .c-k-nav-bar .btn{font-size:17px;color:var(--blue);background:none;border:none;padding:8px 12px;cursor:pointer;font-family:inherit}
+    .c-k-large-title{padding:4px 20px 16px}
+    .c-k-large-title h1{font-size:34px;font-weight:700;letter-spacing:.01em}
+    .c-k-hero{margin:0 16px 16px;border-radius:22px;padding:20px;background:linear-gradient(135deg,#2c2c2e 0%,#1c1c1e 50%,#1a1a2e 100%);border:.5px solid rgba(255,255,255,.08);position:relative;overflow:hidden}
+    .c-k-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:radial-gradient(circle,rgba(233,69,96,.25),transparent 70%)}
+    .c-k-hero .top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+    .c-k-hero h2{font-size:22px;font-weight:700}
+    .c-k-hero .chip{padding:5px 10px;border-radius:100px;background:rgba(48,209,88,.15);color:var(--green);font-size:12px;font-weight:600}
+    .c-k-hero .ip{font-size:15px;color:var(--label);margin-top:8px;position:relative;z-index:1;font-variant-numeric:tabular-nums}
+    .c-k-hero .hint{font-size:13px;color:rgba(255,255,255,.45);margin-top:4px;position:relative;z-index:1}
+    .c-k-group{margin:0 16px 20px;background:var(--card);border-radius:12px;overflow:hidden}
+    .c-k-row{display:flex;align-items:center;padding:12px 16px;min-height:44px;position:relative}
+    .c-k-row:not(:last-child)::after{content:'';position:absolute;left:16px;right:0;bottom:0;height:.5px;background:var(--sep)}
+    .c-k-row .label{flex:1;font-size:17px}
+    .c-k-row .value{font-size:17px;color:var(--label)}
+    .c-k-row .value.hi{color:var(--green)}
+    .c-k-section-label{font-size:13px;color:var(--label);margin:0 32px 8px}
+    .c-k-tabbar{margin-top:auto;background:rgba(28,28,30,.92);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid rgba(255,255,255,.08);padding:6px 0 24px;display:flex}
+    .c-k-tabbar button{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;color:var(--label);font-family:inherit}
+    .c-k-tabbar button svg{width:24px;height:24px;fill:currentColor}
+    .c-k-tabbar button span{font-size:10px}
+    .c-k-tabbar button.active{color:var(--blue)}
+  </style>
+</head>
+<body>
+  <div class="showcase">
+    <header class="showcase-header">
+      <p class="eyebrow">Cube-X Companion App</p>
+      <h1>十一套首页 UI 概念</h1>
+      <p>基于现有功能（控制台、设备状态、WiFi/蓝牙/页面数据、底部导航）探索不同视觉方向。点击顶部标签切换预览。</p>
+    </header>
+    <nav class="concept-nav" aria-label="选择概念稿">
+      <button type="button" class="active" data-concept="a">A · 工业遥测</button>
+      <button type="button" data-concept="b">B · 软萌伙伴</button>
+      <button type="button" data-concept="c">C · HUD 赛博</button>
+      <button type="button" data-concept="d">D · 杂志奢华</button>
+      <button type="button" data-concept="e">E · 极光玻璃</button>
+      <button type="button" data-concept="f">F · 包豪斯</button>
+      <button type="button" data-concept="g">G · 蒸汽波</button>
+      <button type="button" data-concept="h">H · 新拟物</button>
+      <button type="button" data-concept="i">I · 琥珀终端</button>
+      <button type="button" data-concept="j">J · Apple 浅色</button>
+      <button type="button" data-concept="k">K · Apple 深色</button>
+    </nav>
+
+    <section class="concept-stage active" id="stage-a">
+      <div class="phone-shell"><div class="phone-screen"><div class="c-a">
+        <header class="c-a-header"><div class="label">SYS.CONSOLE</div><h1>控制台</h1><div class="c-a-badge"><span class="dot"></span>LINKED</div></header>
+        <div class="c-a-hero"><div class="device-id">DEV · CUBE-X-7F2A</div><div class="name">Cube-X</div><div class="ip">192.168.1.42</div>
+          <div class="status-row"><div class="stat"><div class="val">READY</div><div class="lbl">HEALTH</div></div><div class="stat"><div class="val">EYES</div><div class="lbl">PAGE</div></div><div class="stat"><div class="val">3s</div><div class="lbl">POLL</div></div></div></div>
+        <div class="c-a-grid"><div class="c-a-cell"><div class="k">PAGE</div><div class="v">表情</div></div><div class="c-a-cell"><div class="k">WIFI</div><div class="v ok">已连接</div></div><div class="c-a-cell"><div class="k">BLE</div><div class="v ok">已配对</div></div><div class="c-a-cell"><div class="k">STATE</div><div class="v ok">在线</div></div></div>
+        <nav class="c-a-nav"><button class="active">首页</button><button>遥控</button><button>表情</button><button>设置</button></nav>
+      </div></div></div>
+      <aside class="concept-notes"><h2>A · 工业遥测</h2><p class="tagline">"把控制台当成仪表盘"</p><p>粗边框、网格底纹、等宽字体。信息密度高，适合强调专业监控感。</p><ul><li>Archivo Black + IBM Plex Mono</li><li>米灰底 + 墨线 + 品牌红点缀</li><li>数据格像 SCADA 界面</li></ul><div class="swatches"><div class="swatch" style="background:#e8e4dc"></div><div class="swatch" style="background:#1a1a2e"></div><div class="swatch" style="background:#e94560"></div><div class="swatch" style="background:#00c853"></div></div></aside>
+    </section>
+
+    <section class="concept-stage" id="stage-b">
+      <div class="phone-shell"><div class="phone-screen"><div class="c-b">
+        <div class="c-b-blob1"></div><div class="c-b-blob2"></div>
+        <div class="c-b-top"><div class="c-b-greeting">下午好 👋</div><h1>我的小方块</h1></div>
+        <div class="c-b-mascot-area"><div class="c-b-cube"><div class="face"><div class="eye"></div><div class="eye"></div></div></div><div class="c-b-device-info"><h2>Cube-X</h2><div class="status-pill"><span class="dot"></span>一切正常</div></div></div>
+        <div class="c-b-cards"><div class="c-b-card"><div class="icon page">📱</div><div><div class="lbl">当前页面</div><div class="val">表情</div></div></div><div class="c-b-card"><div class="icon wifi">📶</div><div><div class="lbl">WiFi</div><div class="val green">已连接</div></div></div><div class="c-b-card"><div class="icon ble">🔵</div><div><div class="lbl">蓝牙</div><div class="val green">已配对</div></div></div><div class="c-b-card"><div class="icon live">⚡</div><div><div class="lbl">状态</div><div class="val green">在线</div></div></div><div class="c-b-card wide"><div class="icon page">🏠</div><div><div class="lbl">局域网地址</div><div class="val">192.168.1.42</div></div></div></div>
+        <nav class="c-b-nav"><button class="active"><span class="ico">🏠</span>首页</button><button><span class="ico">🎮</span>遥控</button><button><span class="ico">😊</span>表情</button><button><span class="ico">⚙️</span>设置</button></nav>
+      </div></div></div>
+      <aside class="concept-notes"><h2>B · 软萌伙伴</h2><p class="tagline">"机器人是你的室友"</p><p>暖奶油色、大圆角、拟人化吉祥物。适合家庭与情感连接场景。</p><p style="margin-top:12px;font-size:13px"><a href="soft-companion-system.html" style="color:var(--brand-accent)">→ 打开全套 UI 设计稿（8 屏）</a></p><ul><li>Zen Maru Gothic 圆润字形</li><li>浮动吉祥物 + 柔和卡片</li><li>问候语更口语化</li></ul><div class="swatches"><div class="swatch" style="background:#faf6f0"></div><div class="swatch" style="background:#ff6b6b"></div><div class="swatch" style="background:#7ec8a3"></div><div class="swatch" style="background:#b8a9e8"></div></div></aside>
+    </section>
+
+    <section class="concept-stage" id="stage-c">
+      <div class="phone-shell"><div class="phone-screen"><div class="c-c">
+        <div class="c-c-scan"></div><div class="c-c-corner tl"></div><div class="c-c-corner tr"></div><div class="c-c-corner bl"></div><div class="c-c-corner br"></div>
+        <header class="c-c-header"><h1>CUBE-X / HUD</h1><span class="time">14:32:08</span></header>
+        <div class="c-c-radar"><div class="c-c-core"><span class="name">CUBE-X</span><span class="state">● ONLINE</span></div></div>
+        <div class="c-c-metrics"><div class="c-c-metric"><div class="lbl">PAGE</div><div class="val">EYES</div></div><div class="c-c-metric"><div class="lbl">WIFI</div><div class="val hi">OK</div></div><div class="c-c-metric"><div class="lbl">BLE</div><div class="val hi">OK</div></div><div class="c-c-metric"><div class="lbl">IP</div><div class="val">.42</div></div></div>
+        <div class="c-c-log"><div class="line">&gt; poll status ... ok</div><div class="line hi">&gt; ble: connected rssi -52</div><div class="line hi">&gt; wifi: 192.168.1.42</div><div class="line warn">&gt; sync screen ... pending</div></div>
+        <nav class="c-c-nav"><button class="active">HOME</button><button>CTRL</button><button>FACE</button><button>CFG</button></nav>
+      </div></div></div>
+      <aside class="concept-notes"><h2>C · HUD 赛博</h2><p class="tagline">"黑客帝国的桌面宠物"</p><p>深空底 + 青色磷光 + 扫描线 + 终端日志。面向极客与 maker 审美。</p><ul><li>四角瞄准框、雷达核心区</li><li>指标条 + 实时日志流</li><li>品红高亮警告态</li></ul><div class="swatches"><div class="swatch" style="background:#050810"></div><div class="swatch" style="background:#00f0ff"></div><div class="swatch" style="background:#ff2d6a"></div></div></aside>
+    </section>
+
+    <section class="concept-stage" id="stage-d">
+      <div class="phone-shell"><div class="phone-screen"><div class="c-d">
+        <div class="c-d-stripe"></div>
+        <header class="c-d-header"><div class="issue">Issue № 01 — 设备简报</div><h1>控制<br/>台</h1><p class="sub">实时设备状态一览 · Cube-X Companion</p></header>
+        <article class="c-d-feature"><div class="overline">Featured Device</div><h2>Cube-X</h2><div class="meta"><div class="meta-item"><div class="lbl">Connection</div><div class="val live">Online</div></div><div class="meta-item"><div class="lbl">Address</div><div class="val">192.168.1.42</div></div></div></article>
+        <div class="c-d-stats"><div class="c-d-stat"><div class="lbl">当前页面</div><div class="val">表情</div></div><div class="c-d-stat"><div class="lbl">WiFi</div><div class="val">已连接</div></div><div class="c-d-stat"><div class="lbl">蓝牙</div><div class="val">已配对</div></div><div class="c-d-stat"><div class="lbl">健康</div><div class="val">正常</div></div></div>
+        <nav class="c-d-nav"><button class="active">首页</button><button>遥控</button><button>表情</button><button>设置</button></nav>
+      </div></div></div>
+      <aside class="concept-notes"><h2>D · 杂志奢华</h2><p class="tagline">"设备状态像一期封面故事"</p><p>衬线大标题、奶油纸质感。适合品牌升级与高端定位。</p><ul><li>Playfair Display 大标题</li><li>Featured 设备专题区</li><li>四宫格数据栏</li></ul><div class="swatches"><div class="swatch" style="background:#f5f2eb"></div><div class="swatch" style="background:#1a1a2e"></div><div class="swatch" style="background:#e94560"></div></div></aside>
+    </section>
+
+    <section class="concept-stage" id="stage-e">
+      <div class="phone-shell"><div class="phone-screen"><div class="c-e">
+        <div class="c-e-mesh"></div><div class="c-e-grain"></div>
+        <div class="c-e-content">
+          <header class="c-e-header"><h1>控制台</h1><div class="live-tag"><span class="dot"></span>在线</div></header>
+          <div class="c-e-glass-hero"><div class="row"><div class="c-e-avatar">◆</div><div><h2>Cube-X</h2><div class="ip">192.168.1.42 · 一切正常</div></div></div><div class="c-e-shimmer"></div></div>
+          <div class="c-e-bento"><div class="c-e-tile tall"><div><div class="lbl">当前页面</div><div class="val">表情</div></div><div class="big">◆</div></div><div class="c-e-tile"><div class="lbl">WiFi</div><div class="val green">已连接</div></div><div class="c-e-tile"><div class="lbl">蓝牙</div><div class="val blue">已配对</div></div><div class="c-e-tile"><div class="lbl">状态</div><div class="val accent">在线</div></div><div class="c-e-tile"><div class="lbl">轮询</div><div class="val">3s</div></div></div>
+          <nav class="c-e-nav"><button class="active">首页</button><button>遥控</button><button>表情</button><button>设置</button></nav>
+        </div>
+      </div></div></div>
+      <aside class="concept-notes"><h2>E · 极光玻璃</h2><p class="tagline">"现有品牌的进化方向"</p><p>保留 #1A1A2E + #E94560 基因，叠加极光 mesh 与毛玻璃 Bento。最接近当前 Flutter 实现。</p><ul><li>Syne + Outfit</li><li>毛玻璃 Hero + Bento 格</li><li>胶囊底栏接近 AppBottomNav</li></ul><div class="swatches"><div class="swatch" style="background:#0d0d14"></div><div class="swatch" style="background:#e94560"></div><div class="swatch" style="background:#3b82f6"></div></div></aside>
+    </section>
+
+    <section class="concept-stage" id="stage-f">
+      <div class="phone-shell"><div class="phone-screen"><div class="c-f">
+        <header class="c-f-header"><h1>控制台</h1><div class="c-f-shapes"><span class="c"></span><span class="t"></span><span class="sq"></span></div></header>
+        <div class="c-f-hero"><div class="c-f-hero-main"><div class="lbl">Device</div><h2>CUBE-X</h2><div class="ip">192.168.1.42</div></div><div class="c-f-hero-side"><span class="dot"></span><span>ON</span></div></div>
+        <div class="c-f-grid"><div class="c-f-cell"><div class="k">PAGE</div><div class="v">表情</div></div><div class="c-f-cell"><div class="k">WIFI</div><div class="v">OK</div></div><div class="c-f-cell"><div class="k">BLE</div><div class="v">OK</div></div><div class="c-f-cell"><div class="k">STATE</div><div class="v">在线</div></div></div>
+        <nav class="c-f-nav"><button class="active">首页</button><button>遥控</button><button>表情</button><button>设置</button></nav>
+      </div></div></div>
+      <aside class="concept-notes"><h2>F · 包豪斯几何</h2><p class="tagline">"形式服从功能"</p><p>红黄蓝黑原色、几何符号、无衬线大写标题。强烈平面感，像设计史课本里的经典海报。</p><ul><li>Bebas Neue + Josefin Sans</li><li>色块分区替代阴影层次</li><li>圆点/三角/方块装饰语言</li></ul><div class="swatches"><div class="swatch" style="background:#fafafa"></div><div class="swatch" style="background:#e94560"></div><div class="swatch" style="background:#f5c518"></div><div class="swatch" style="background:#2563eb"></div></div></aside>
+    </section>
+
+    <section class="concept-stage" id="stage-g">
+      <div class="phone-shell"><div class="phone-screen"><div class="c-g">
+        <div class="c-g-sun"></div><div class="c-g-grid-floor"></div>
+        <div class="c-g-content">
+          <header class="c-g-header"><h1>CUBE-X 2077</h1><div class="sub">REAL-TIME DEVICE LINK</div></header>
+          <div class="c-g-hero"><h2>Cube-X</h2><div class="ip">192.168.1.42</div><div class="tag">◈ ALL SYSTEMS GO</div></div>
+          <div class="c-g-stats"><div class="c-g-stat"><div class="lbl">PAGE</div><div class="val hi">表情</div></div><div class="c-g-stat"><div class="lbl">WIFI</div><div class="val hi">已连接</div></div><div class="c-g-stat"><div class="lbl">BLE</div><div class="val">已配对</div></div><div class="c-g-stat"><div class="lbl">STATE</div><div class="val hi">在线</div></div></div>
+          <nav class="c-g-nav"><button class="active">首页</button><button>遥控</button><button>表情</button><button>设置</button></nav>
+        </div>
+      </div></div></div>
+      <aside class="concept-notes"><h2>G · 蒸汽波落日</h2><p class="tagline">"霓虹网格里的桌面宠物"</p><p>紫粉渐变天空、条纹落日、透视网格地面。Orbitron 字体 + 霓虹描边，偏复古未来与亚文化审美。</p><ul><li>Righteous + Orbitron</li><li>粉/青双色霓虹发光</li><li>透视网格营造空间感</li></ul><div class="swatches"><div class="swatch" style="background:#ff71ce"></div><div class="swatch" style="background:#01cdfe"></div><div class="swatch" style="background:#1a0533"></div><div class="swatch" style="background:#ff2079"></div></div></aside>
+    </section>
+
+    <section class="concept-stage" id="stage-h">
+      <div class="phone-shell"><div class="phone-screen"><div class="c-h">
+        <header class="c-h-header"><h1>控制台</h1><p>实时设备状态一览</p></header>
+        <div class="c-h-hero"><div class="row"><div class="c-h-orb">◆</div><div><h2>Cube-X</h2><div class="ip">192.168.1.42</div><div class="c-h-pill"><span class="dot"></span>一切正常</div></div></div></div>
+        <div class="c-h-grid"><div class="c-h-tile"><div class="lbl">当前页面</div><div class="val">表情</div></div><div class="c-h-tile"><div class="lbl">WiFi</div><div class="val ok">已连接</div></div><div class="c-h-tile"><div class="lbl">蓝牙</div><div class="val ok">已配对</div></div><div class="c-h-tile"><div class="lbl">状态</div><div class="val ok">在线</div></div></div>
+        <nav class="c-h-nav"><button class="active">首页</button><button>遥控</button><button>表情</button><button>设置</button></nav>
+      </div></div></div>
+      <aside class="concept-notes"><h2>H · 新拟物浮雕</h2><p class="tagline">"从屏幕里鼓出来的按钮"</p><p>浅灰底 + 双向阴影（凸/凹）。低饱和、无描边，靠光影塑造层次。护眼、适合长时间盯数据。</p><ul><li>DM Sans + 灰阶配色</li><li>凸起卡片 / 凹陷选中态</li><li>与现有浅色 App 背景接近</li></ul><div class="swatches"><div class="swatch" style="background:#e4e9f0"></div><div class="swatch" style="background:#c8ccd4"></div><div class="swatch" style="background:#ffffff"></div><div class="swatch" style="background:#e94560"></div></div></aside>
+    </section>
+
+    <section class="concept-stage" id="stage-i">
+      <div class="phone-shell"><div class="phone-screen"><div class="c-i">
+        <div class="c-i-screen">
+          <span class="crt-label">CUBE-X TTY</span><span class="crt-time">14:32:08</span>
+          <div class="c-i-block"><div class="line"><span class="prompt">&gt;</span> connect cube-x ... <span class="bright">OK</span></div><div class="line dim">rssi -52 · poll 3s</div></div>
+          <div class="c-i-divider"></div>
+          <div class="c-i-block"><div class="line bright">HOST 192.168.1.42</div><div class="line dim">health: ready · page: expression</div></div>
+          <div class="c-i-divider"></div>
+          <table class="c-i-table"><tr><td>wifi</td><td>connected</td></tr><tr><td>ble</td><td>paired</td></tr><tr><td>state</td><td>online</td></tr><tr><td>page</td><td>表情</td></tr></table>
+          <div class="c-i-block" style="margin-top:auto"><div class="line dim"><span class="prompt">&gt;</span> _<span class="c-i-cursor"></span></div></div>
+        </div>
+        <nav class="c-i-nav"><button class="active">[1]首页</button><button>[2]遥控</button><button>[3]表情</button><button>[4]设置</button></nav>
+      </div></div></div>
+      <aside class="concept-notes"><h2>I · 琥珀 CRT</h2><p class="tagline">"80 年代单色显示器的余温"</p><p>与 C 的青色 HUD 不同：暖琥珀磷光、扫描线、曲面暗角。纯文本 + 表格，像串口调试终端。</p><ul><li>VT323 像素等宽字</li><li>扫描线 + 径向暗角</li><li>命令行叙事替代卡片 UI</li></ul><div class="swatches"><div class="swatch" style="background:#120e00"></div><div class="swatch" style="background:#ffb000"></div><div class="swatch" style="background:#3d2800"></div><div class="swatch" style="background:#ffe066"></div></div></aside>
+    </section>
+
+    <section class="concept-stage" id="stage-j">
+      <div class="phone-shell"><div class="phone-screen"><div class="c-j">
+        <div class="c-j-status"><span>9:41</span><span class="right"><span>5G</span><span class="pill"></span></span></div>
+        <div class="c-j-scroll">
+          <div class="c-j-large-title"><h1>控制台</h1><p>实时设备状态一览</p></div>
+          <div class="c-j-accessory">
+            <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.2l7.5 3.75L12 11.7 4.5 7.95 12 4.2zM4 8.85l7 3.5V19.3l-7-3.5V8.85zm9 10.45l7-3.5v-6.95l-7 3.5v6.95z"/></svg></div>
+            <div class="info"><h2>Cube-X</h2><div class="sub">192.168.1.42</div></div>
+            <div class="badge">在线</div>
+          </div>
+          <div class="c-j-widgets">
+            <div class="c-j-widget"><div><div class="w-lbl">当前页面</div><div class="w-val">表情</div></div></div>
+            <div class="c-j-widget"><div><div class="w-lbl">WiFi</div><div class="w-val sm">已连接</div></div></div>
+            <div class="c-j-widget"><div><div class="w-lbl">蓝牙</div><div class="w-val sm">已配对</div></div></div>
+            <div class="c-j-widget"><div><div class="w-lbl">轮询间隔</div><div class="w-val">3 秒</div></div></div>
+          </div>
+          <div class="c-j-section">
+            <div class="sec-label">连接详情</div>
+            <div class="c-j-group">
+              <div class="c-j-row"><div class="sf blue"><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.96 4.96 0 00-6 0zm-4-4l2 2a7.94 7.94 0 0110 0l2-2c-3.87-3.87-10.13-3.87-14 0z"/></svg></div><span class="label">Wi-Fi 网络</span><span class="value">已连接</span><span class="chev">›</span></div>
+              <div class="c-j-row"><div class="sf indigo"><svg viewBox="0 0 24 24"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83z"/></svg></div><span class="label">蓝牙</span><span class="value">已配对</span><span class="chev">›</span></div>
+              <div class="c-j-row"><div class="sf green"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><span class="label">设备状态</span><span class="value" style="color:#34c759">正常</span></div>
+            </div>
+          </div>
+        </div>
+        <nav class="c-j-tabbar">
+          <button class="active"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>首页</span></button>
+          <button><svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 9H4V9h16v6z"/></svg><span>遥控</span></button>
+          <button><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg><span>表情</span></button>
+          <button><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span>设置</span></button>
+        </nav>
+      </div></div></div>
+      <aside class="concept-notes"><h2>J · Apple 浅色</h2><p class="tagline">"像系统自带的「家庭」App"</p><p>SF Pro、#F2F2F7 分组背景、Inset Grouped 列表、34pt 大标题、#007AFF 选中态。配件卡片 + 小组件格 + 标准 Tab Bar 毛玻璃。</p><ul><li>-apple-system 系统字体栈</li><li>彩色 SF Symbol 圆角图标底</li><li>分隔线左缩进 56pt（HIG 标准）</li><li>适合 Flutter Cupertino 映射</li></ul><div class="swatches"><div class="swatch" style="background:#f2f2f7"></div><div class="swatch" style="background:#ffffff"></div><div class="swatch" style="background:#007aff"></div><div class="swatch" style="background:#34c759"></div></div></aside>
+    </section>
+
+    <section class="concept-stage" id="stage-k">
+      <div class="phone-shell"><div class="phone-screen"><div class="c-k">
+        <div class="c-k-status"><span>9:41</span><span class="right"><span>5G</span><span class="pill"></span></span></div>
+        <div class="c-k-scroll">
+          <div class="c-k-nav-bar"><button class="btn">编辑</button><button class="btn">···</button></div>
+          <div class="c-k-large-title"><h1>控制台</h1></div>
+          <div class="c-k-hero">
+            <div class="top"><h2>Cube-X</h2><span class="chip">在线</span></div>
+            <div class="ip">192.168.1.42</div>
+            <div class="hint">一切正常 · 每 3 秒刷新</div>
+          </div>
+          <div class="c-k-section-label">状态</div>
+          <div class="c-k-group">
+            <div class="c-k-row"><span class="label">当前页面</span><span class="value">表情</span></div>
+            <div class="c-k-row"><span class="label">Wi-Fi</span><span class="value hi">已连接</span></div>
+            <div class="c-k-row"><span class="label">蓝牙</span><span class="value hi">已配对</span></div>
+            <div class="c-k-row"><span class="label">健康</span><span class="value hi">正常</span></div>
+          </div>
+          <div class="c-k-section-label" style="margin-top:8px">网络</div>
+          <div class="c-k-group">
+            <div class="c-k-row"><span class="label">IP 地址</span><span class="value">192.168.1.42</span></div>
+            <div class="c-k-row"><span class="label">轮询间隔</span><span class="value">3 秒</span></div>
+          </div>
+        </div>
+        <nav class="c-k-tabbar">
+          <button class="active"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>首页</span></button>
+          <button><svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 9H4V9h16v6z"/></svg><span>遥控</span></button>
+          <button><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg><span>表情</span></button>
+          <button><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg><span>设置</span></button>
+        </nav>
+      </div></div></div>
+      <aside class="concept-notes"><h2>K · Apple 深色</h2><p class="tagline">"OLED 上的系统设置"</p><p>纯黑底、#1C1C1E 分组、#0A84FF 系统蓝、#30D158 语义绿。Hero 卡片带品牌色光晕，列表全宽分隔线。</p><ul><li>深色模式 HIG 色值</li><li>大标题 + 渐变设备卡</li><li>Tab Bar 半透明 blur</li><li>与 J 成对，可跟系统主题切换</li></ul><div class="swatches"><div class="swatch" style="background:#000000"></div><div class="swatch" style="background:#1c1c1e"></div><div class="swatch" style="background:#0a84ff"></div><div class="swatch" style="background:#30d158"></div></div></aside>
+    </section>
+  </div>
+  <script>
+    const nav=document.querySelector('.concept-nav'),stages=document.querySelectorAll('.concept-stage');
+    nav.addEventListener('click',e=>{const btn=e.target.closest('button[data-concept]');if(!btn)return;const id=btn.dataset.concept;nav.querySelectorAll('button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');stages.forEach(s=>s.classList.toggle('active',s.id===`stage-${id}`));});
+  </script>
+</body>
+</html>

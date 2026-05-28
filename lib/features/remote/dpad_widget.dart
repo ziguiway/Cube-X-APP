@@ -1,61 +1,70 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../design/colors.dart';
-import '../../design/decorations.dart';
 
-/// Cross-shaped directional pad: up / down / left / right + center stop.
+/// Cross-shaped directional pad: hold to drive, release to stop.
 class DpadWidget extends StatelessWidget {
   const DpadWidget({
     super.key,
-    required this.onForward,
-    required this.onBackward,
-    required this.onLeft,
-    required this.onRight,
+    required this.onForwardDown,
+    required this.onBackwardDown,
+    required this.onLeftDown,
+    required this.onRightDown,
+    required this.onDirectionUp,
     required this.onStop,
   });
 
-  final VoidCallback onForward;
-  final VoidCallback onBackward;
-  final VoidCallback onLeft;
-  final VoidCallback onRight;
+  final VoidCallback onForwardDown;
+  final VoidCallback onBackwardDown;
+  final VoidCallback onLeftDown;
+  final VoidCallback onRightDown;
+  final VoidCallback onDirectionUp;
   final VoidCallback onStop;
 
-  static const _gap = 6.0;
-  static const _buttonSize = 52.0;
+  static const _gap = 8.0;
+  static const _buttonSize = 58.0;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: AppDecorations.controllerWell,
+    return SizedBox(
+      width: _buttonSize * 3 + _gap * 2,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           _DpadButton(
             icon: Icons.keyboard_arrow_up_rounded,
-            onTap: onForward,
+            label: '前',
+            onPressDown: onForwardDown,
+            onPressUp: onDirectionUp,
           ),
           const SizedBox(height: _gap),
           Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _DpadButton(
                 icon: Icons.keyboard_arrow_left_rounded,
-                onTap: onLeft,
+                label: '左',
+                onPressDown: onLeftDown,
+                onPressUp: onDirectionUp,
               ),
               const SizedBox(width: _gap),
               _StopButton(onTap: onStop),
               const SizedBox(width: _gap),
               _DpadButton(
                 icon: Icons.keyboard_arrow_right_rounded,
-                onTap: onRight,
+                label: '右',
+                onPressDown: onRightDown,
+                onPressUp: onDirectionUp,
               ),
             ],
           ),
           const SizedBox(height: _gap),
           _DpadButton(
             icon: Icons.keyboard_arrow_down_rounded,
-            onTap: onBackward,
+            label: '后',
+            onPressDown: onBackwardDown,
+            onPressUp: onDirectionUp,
           ),
         ],
       ),
@@ -64,35 +73,55 @@ class DpadWidget extends StatelessWidget {
 }
 
 class _DpadButton extends StatelessWidget {
-  const _DpadButton({required this.icon, required this.onTap});
+  const _DpadButton({
+    required this.icon,
+    required this.label,
+    required this.onPressDown,
+    required this.onPressUp,
+  });
 
   final IconData icon;
-  final VoidCallback onTap;
+  final String label;
+  final VoidCallback onPressDown;
+  final VoidCallback onPressUp;
 
   @override
   Widget build(BuildContext context) {
     return _PressablePadButton(
       size: DpadWidget._buttonSize,
-      onTap: onTap,
+      onPressDown: onPressDown,
+      onPressUp: onPressUp,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            AppColors.primary,
-            AppColors.primaryDeep,
-          ],
+          colors: [AppColors.primary, AppColors.primaryDeep],
         ),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.25),
+            color: AppColors.primary.withOpacity(0.22),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
         ],
       ),
-      child: Icon(icon, color: Colors.white, size: 28),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: Colors.white, size: 30),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.white.withOpacity(0.7),
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -107,22 +136,36 @@ class _StopButton extends StatelessWidget {
     return _PressablePadButton(
       size: DpadWidget._buttonSize,
       onTap: onTap,
-      decoration: AppDecorations.accentGradient.copyWith(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.accent, AppColors.accentLight],
+        ),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppColors.accent.withOpacity(0.4),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            color: AppColors.accent.withOpacity(0.55),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: const Text(
-        '停',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-        ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.stop_rounded, color: Colors.white, size: 26),
+          const SizedBox(height: 2),
+          Text(
+            '停',
+            style: TextStyle(
+              color: Colors.white.withOpacity(0.9),
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -131,13 +174,17 @@ class _StopButton extends StatelessWidget {
 class _PressablePadButton extends StatefulWidget {
   const _PressablePadButton({
     required this.size,
-    required this.onTap,
     required this.decoration,
     required this.child,
+    this.onTap,
+    this.onPressDown,
+    this.onPressUp,
   });
 
   final double size;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final VoidCallback? onPressDown;
+  final VoidCallback? onPressUp;
   final BoxDecoration decoration;
   final Widget child;
 
@@ -148,24 +195,57 @@ class _PressablePadButton extends StatefulWidget {
 class _PressablePadButtonState extends State<_PressablePadButton> {
   bool _pressed = false;
 
+  void _handleDown() {
+    setState(() => _pressed = true);
+    HapticFeedback.lightImpact();
+    widget.onPressDown?.call();
+  }
+
+  void _handleUp() {
+    if (!_pressed) return;
+    setState(() => _pressed = false);
+    widget.onPressUp?.call();
+  }
+
+  void _handleTap() {
+    HapticFeedback.lightImpact();
+    widget.onTap?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final holdMode = widget.onPressDown != null;
+
+    final child = AnimatedScale(
+      scale: _pressed ? 0.92 : 1,
+      duration: const Duration(milliseconds: 90),
+      curve: Curves.easeOut,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 90),
+        width: widget.size,
+        height: widget.size,
+        decoration: widget.decoration,
+        child: Center(child: widget.child),
+      ),
+    );
+
+    if (holdMode) {
+      // Listener 比 GestureDetector 更稳，避免 ScrollView 抢走轻点/长按。
+      return Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: (_) => _handleDown(),
+        onPointerUp: (_) => _handleUp(),
+        onPointerCancel: (_) => _handleUp(),
+        child: child,
+      );
+    }
+
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) => setState(() => _pressed = false),
       onTapCancel: () => setState(() => _pressed = false),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _pressed ? 0.94 : 1,
-        duration: const Duration(milliseconds: 100),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 100),
-          width: widget.size,
-          height: widget.size,
-          decoration: widget.decoration,
-          child: Center(child: widget.child),
-        ),
-      ),
+      onTap: _handleTap,
+      child: child,
     );
   }
 }
