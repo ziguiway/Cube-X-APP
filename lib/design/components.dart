@@ -281,32 +281,17 @@ class SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = Text(
-      text.toUpperCase(),
+      text,
       textAlign: centered ? TextAlign.center : TextAlign.start,
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: AppColors.textMuted,
-            letterSpacing: 1.2,
-            fontWeight: FontWeight.w600,
+            color: accent ? AppColors.accent : AppColors.textMuted,
+            letterSpacing: accent ? 0 : 0.5,
+            fontWeight: FontWeight.w700,
+            fontSize: accent ? 13 : 12,
           ),
     );
 
     Widget content = label;
-    if (accent) {
-      content = Row(
-        children: [
-          Container(
-            width: 3,
-            height: 14,
-            decoration: BoxDecoration(
-              color: AppColors.accent,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(width: 8),
-          label,
-        ],
-      );
-    }
 
     if (centered) {
       return Align(alignment: Alignment.center, child: content);

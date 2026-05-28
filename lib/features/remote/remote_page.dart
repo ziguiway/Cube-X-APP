@@ -7,6 +7,7 @@ import '../../core/ble/ble_constants.dart';
 import '../../design/colors.dart';
 import '../../design/components.dart';
 import '../../design/decorations.dart';
+import '../../design/soft_companion_widgets.dart';
 import '../../providers.dart';
 import 'dpad_widget.dart';
 
@@ -124,12 +125,12 @@ class _RemotePageState extends ConsumerState<RemotePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppPageHeader(
+                ScPageHeader(
                   title: '遥控',
-                  subtitle: '电机方向与 Cube 屏幕页面',
-                  trailing: ConnectionBadge(
-                    active: isConnected,
+                  subtitle: '帮它换屏、动动身子',
+                  trailing: ScStatusPill(
                     label: isConnected ? '已连接' : '未连接',
+                    active: isConnected,
                   ),
                 ),
                 _DisplayPagesCard(
@@ -199,9 +200,9 @@ class _DriveControlCard extends StatelessWidget {
   final VoidCallback onStop;
 
   static const _presets = [
-    (label: '慢', value: 30.0),
-    (label: '中', value: 60.0),
-    (label: '快', value: 100.0),
+    (label: '慢吞吞', value: 30.0),
+    (label: '刚刚好', value: 60.0),
+    (label: '冲冲冲', value: 100.0),
   ];
 
   @override
@@ -212,7 +213,7 @@ class _DriveControlCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionLabel(text: '速度', accent: true),
+          const SectionLabel(text: '跑多快', accent: true),
           const SizedBox(height: 16),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -276,7 +277,7 @@ class _DriveControlCard extends StatelessWidget {
           ),
           Row(
             children: [
-              const SectionLabel(text: '电机控制', accent: true),
+              const SectionLabel(text: '动动身子', accent: true),
               const Spacer(),
               if (!enabled)
                 Text(
@@ -311,7 +312,7 @@ class _DriveControlCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            '按住方向键连续移动，松手即停',
+            '按住方向键就会一直走，松手就停啦',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: AppColors.textMuted,
@@ -346,11 +347,8 @@ class _SpeedPresetChip extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: selected ? AppColors.primary : AppColors.surfaceMuted,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: selected ? AppColors.primary : AppColors.borderSubtle,
-            ),
+            color: selected ? AppColors.textPrimary : AppColors.surfaceMuted,
+            borderRadius: BorderRadius.circular(100),
           ),
           child: Text(
             label,
@@ -426,10 +424,10 @@ class _DisplayPagesCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionLabel(text: '页面切换', accent: true),
+          const SectionLabel(text: '换一换屏幕', accent: true),
           const SizedBox(height: 6),
           Text(
-            '切换 Cube 屏幕显示的内容',
+            'Cube 脸上想显示什么？',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: AppColors.textMuted,
                   height: 1.35,
@@ -495,20 +493,17 @@ class _PageTile extends StatelessWidget {
                 ? const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [AppColors.primary, AppColors.primaryDeep],
+                    colors: [AppColors.accent, AppColors.accentDeep],
                   )
                 : null,
             color: active ? null : AppColors.surfaceMuted,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: active ? AppColors.primary : AppColors.borderSubtle,
-            ),
+            borderRadius: BorderRadius.circular(20),
             boxShadow: active
                 ? [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.22),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
+                      color: AppColors.accent.withOpacity(0.3),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
                     ),
                   ]
                 : null,

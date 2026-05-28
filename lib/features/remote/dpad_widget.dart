@@ -95,14 +95,14 @@ class _DpadButton extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primaryDeep],
+          colors: [AppColors.accent, AppColors.accentDeep],
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.22),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+            color: AppColors.accent.withOpacity(0.28),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -140,13 +140,13 @@ class _StopButton extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.accent, AppColors.accentLight],
+          colors: [AppColors.mint, AppColors.mintDeep],
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: AppColors.accent.withOpacity(0.55),
-            blurRadius: 16,
+            color: AppColors.mint.withOpacity(0.4),
+            blurRadius: 14,
             offset: const Offset(0, 4),
           ),
         ],

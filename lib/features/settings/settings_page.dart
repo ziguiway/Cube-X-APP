@@ -5,6 +5,7 @@ import '../../core/ble/ble_constants.dart';
 import '../../design/colors.dart';
 import '../../design/components.dart';
 import '../../design/decorations.dart';
+import '../../design/soft_companion_widgets.dart';
 import '../../domain/models/device_status.dart';
 import '../../providers.dart';
 import '../connection/wifi_step_page.dart';
@@ -28,9 +29,9 @@ class SettingsPage extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
             children: [
-              const AppPageHeader(
+              const ScPageHeader(
                 title: '设置',
-                subtitle: '网络、轮播与设备信息',
+                subtitle: '网络、轮播和小秘密',
               ),
               AppCard(
                 child: AppListTile(

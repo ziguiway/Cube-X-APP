@@ -5,6 +5,7 @@ import '../../core/ble/ble_constants.dart';
 import '../../design/colors.dart';
 import '../../design/components.dart';
 import '../../design/decorations.dart';
+import '../../design/soft_companion_widgets.dart';
 import '../../domain/models/ble_response.dart';
 import '../../providers.dart';
 import 'eye_preview.dart';
@@ -97,9 +98,9 @@ class _ExpressionPageState extends ConsumerState<ExpressionPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const AppPageHeader(
+                const ScPageHeader(
                   title: '表情',
-                  subtitle: '预览并同步到 Cube 屏幕',
+                  subtitle: '让它笑、让它看',
                 ),
                 if (!_pageReady)
                   Container(

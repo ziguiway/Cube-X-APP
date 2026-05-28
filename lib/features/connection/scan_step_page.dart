@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/permissions/ble_permissions.dart';
 import '../../design/colors.dart';
-import '../../design/components.dart';
+import '../../design/decorations.dart';
+import '../../design/soft_companion_widgets.dart';
 import '../../domain/models/scanned_device.dart';
 import '../../providers.dart';
 import 'wifi_step_page.dart';
@@ -35,7 +36,7 @@ class _ScanStepPageState extends ConsumerState<ScanStepPage> {
     if (!mounted) return;
     setState(() {
       _permissionOk = ok;
-      if (!ok) _error = '需要蓝牙与定位权限才能扫描设备';
+      if (!ok) _error = '需要蓝牙与定位权限才能找小伙伴';
     });
     if (ok) _startScan();
   }
@@ -67,6 +68,12 @@ class _ScanStepPageState extends ConsumerState<ScanStepPage> {
     super.dispose();
   }
 
+  String _signalHint(int rssi) {
+    if (rssi >= -60) return '信号不错哦';
+    if (rssi >= -75) return '还可以';
+    return '有点远呢';
+  }
+
   Future<void> _onDeviceTap(ScannedDevice d) async {
     final repo = ref.read(deviceRepositoryProvider);
     setState(() {
@@ -82,9 +89,9 @@ class _ScanStepPageState extends ConsumerState<ScanStepPage> {
         builder: (_) => const AlertDialog(
           content: Row(
             children: [
-              CircularProgressIndicator(),
+              CircularProgressIndicator(color: AppColors.accent),
               SizedBox(width: 16),
-              Text('正在连接…'),
+              Text('正在抱抱…'),
             ],
           ),
         ),
@@ -93,9 +100,7 @@ class _ScanStepPageState extends ConsumerState<ScanStepPage> {
       if (!mounted) return;
       Navigator.of(context).pop();
       Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const WifiStepPage(),
-        ),
+        MaterialPageRoute(builder: (_) => const WifiStepPage()),
       );
     } catch (e) {
       if (mounted) {
@@ -108,89 +113,42 @@ class _ScanStepPageState extends ConsumerState<ScanStepPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(),
-            _buildProgressBar(),
-            Expanded(child: _buildBody()),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
-      child: Column(
-        children: [
-          // Brand logo
-          Container(
-            width: 56,
-            height: 56,
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: const Text(
-              'C',
-              style: TextStyle(
-                color: AppColors.accent,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          // Title
-          Text(
-            'Cube-X',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+      backgroundColor: Colors.transparent,
+      body: AppMeshBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              const SizedBox(height: 16),
+              const CubeMascot(size: 80),
+              const SizedBox(height: 16),
+              const Text(
+                '找到你的 Cube 啦',
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w900,
                   color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w600,
                 ),
-          ),
-          const SizedBox(height: 8),
-          // Step indicator
-          Text(
-            '第 1 步 / 共 2 步',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                '第 1 步 · 蓝牙配对',
+                style: TextStyle(fontSize: 14, color: AppColors.textMuted),
+              ),
+              const ScConnectProgress(step: 1),
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(color: AppColors.accent),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
+              const ScSectionLabel(text: '附近的小伙伴'),
+              Expanded(child: _buildBody()),
+            ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProgressBar() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.accent,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Container(
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.divider,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -198,112 +156,39 @@ class _ScanStepPageState extends ConsumerState<ScanStepPage> {
   Widget _buildBody() {
     if (!_permissionOk) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            _error ?? '正在请求权限…',
-            style: TextStyle(color: AppColors.textSecondary),
-            textAlign: TextAlign.center,
-          ),
+        child: Text(
+          _error ?? '正在请求权限…',
+          style: const TextStyle(color: AppColors.textMuted),
         ),
       );
     }
 
-    return Column(
+    if (_devices.isEmpty) {
+      return Center(
+        child: Text(
+          _scanning ? '正在四处张望… 👀' : '还没发现小伙伴，稍后再试',
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+        ),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24),
       children: [
-        if (_scanning)
-          const LinearProgressIndicator(minHeight: 2),
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(
-              _error!,
-              style: const TextStyle(color: AppColors.accent),
-            ),
-          ),
-        Expanded(
-          child: _devices.isEmpty
-              ? Center(
-                  child: Text(
-                    _scanning ? '正在扫描 Cube-X…' : '未发现设备，点刷新重试',
-                    style: TextStyle(color: AppColors.textSecondary),
-                  ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _devices.length,
-                  itemBuilder: (_, i) {
-                    final d = _devices[i];
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: AppCard(
-                        child: InkWell(
-                          onTap: () => _onDeviceTap(d),
-                          borderRadius: BorderRadius.circular(16),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 40,
-                                  height: 40,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primary.withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: const Icon(
-                                    Icons.bluetooth,
-                                    color: AppColors.primary,
-                                    size: 20,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        d.name,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyLarge
-                                            ?.copyWith(
-                                              color: AppColors.textPrimary,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        '${d.rssi} dBm',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              color: AppColors.textMuted,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Text(
-                                  '连接',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
-                                      ?.copyWith(
-                                        color: AppColors.accent,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+        ScGroupedList(
+          children: [
+            for (var i = 0; i < _devices.length; i++)
+              ScListRow(
+                label: _devices[i].name,
+                subtitle: _signalHint(_devices[i].rssi),
+                value: '抱抱它',
+                valueColor: AppColors.accent,
+                leading: const Text('🤖', style: TextStyle(fontSize: 18)),
+                leadingBackground: AppColors.lavenderSoft,
+                onTap: () => _onDeviceTap(_devices[i]),
+                showDivider: i < _devices.length - 1,
+              ),
+          ],
         ),
       ],
     );

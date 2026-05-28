@@ -14,36 +14,17 @@ class AppMeshBackground extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppColors.background,
-                AppColors.backgroundWarm,
-              ],
-            ),
-          ),
+          decoration: BoxDecoration(color: AppColors.background),
         ),
         Positioned(
-          top: -80,
-          right: -40,
-          child: _blob(AppColors.accent.withOpacity(0.14), 220),
+          top: -30,
+          right: -50,
+          child: _blob(const Color(0x73FFC8B4), 180),
         ),
         Positioned(
-          top: 120,
-          left: -60,
-          child: _blob(AppColors.primary.withOpacity(0.08), 180),
-        ),
-        Positioned(
-          bottom: 140,
-          right: -30,
-          child: _blob(AppColors.primary.withOpacity(0.06), 160),
-        ),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: CustomPaint(painter: _DotGridPainter()),
-          ),
+          bottom: 100,
+          left: -30,
+          child: _blob(AppColors.lavender.withOpacity(0.3), 140),
         ),
         child,
       ],
@@ -73,53 +54,49 @@ class AppMeshBackground extends StatelessWidget {
 class AppDecorations {
   AppDecorations._();
 
-  static const cardRadius = 20.0;
+  static const cardRadius = 24.0;
+  static const listRadius = 28.0;
 
   static BoxDecoration card({
     Color? color,
     bool elevated = true,
     Border? border,
+    double? radius,
   }) {
+    final r = radius ?? cardRadius;
     return BoxDecoration(
       color: color ?? AppColors.cardBackground,
-      borderRadius: BorderRadius.circular(cardRadius),
-      border: border ??
-          Border.all(
-            color: AppColors.borderSubtle,
-            width: 1,
-          ),
+      borderRadius: BorderRadius.circular(r),
+      border: border,
       boxShadow: elevated
           ? [
               BoxShadow(
-                color: AppColors.primary.withOpacity(0.06),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-              BoxShadow(
-                color: Colors.black.withOpacity(0.03),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
+                color: AppColors.shadow,
+                blurRadius: 16,
+                offset: const Offset(0, 4),
               ),
             ]
           : null,
     );
   }
 
+  static BoxDecoration listGroup = card(elevated: true, radius: listRadius);
+
   static BoxDecoration heroPanel = BoxDecoration(
     gradient: const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: [
-        AppColors.primary,
-        AppColors.primaryDeep,
+        Color(0xFFFFFFFF),
+        Color(0xFFFFF8F4),
       ],
     ),
-    borderRadius: BorderRadius.circular(cardRadius),
+    borderRadius: BorderRadius.circular(32),
     boxShadow: [
       BoxShadow(
-        color: AppColors.primary.withOpacity(0.35),
-        blurRadius: 28,
-        offset: const Offset(0, 12),
+        color: AppColors.shadow,
+        blurRadius: 32,
+        offset: const Offset(0, 8),
       ),
     ],
   );
@@ -130,16 +107,22 @@ class AppDecorations {
       end: Alignment.bottomRight,
       colors: [
         AppColors.accent,
-        AppColors.accentLight,
+        AppColors.accentDeep,
       ],
     ),
-    borderRadius: BorderRadius.all(Radius.circular(12)),
+    borderRadius: BorderRadius.all(Radius.circular(100)),
   );
 
-  static BoxDecoration controllerWell = BoxDecoration(
-    color: AppColors.surfaceMuted,
-    borderRadius: BorderRadius.circular(24),
-    border: Border.all(color: AppColors.borderSubtle),
+  static BoxDecoration controllerWell = const BoxDecoration(
+    gradient: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        Color(0xFFFFF5F0),
+        AppColors.background,
+      ],
+    ),
+    borderRadius: BorderRadius.all(Radius.circular(24)),
   );
 
   /// Cube LED screen bezel (expression preview).

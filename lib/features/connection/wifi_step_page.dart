@@ -165,7 +165,7 @@ class _WifiStepPageState extends ConsumerState<WifiStepPage> {
           ),
           const SizedBox(height: 12),
           Text(
-            'WiFi 配网',
+            '连上家里的网',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w600,
@@ -173,7 +173,7 @@ class _WifiStepPageState extends ConsumerState<WifiStepPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            '第 2 步 / 共 2 步',
+            '第 2 步 · 选一个 WiFi',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppColors.textSecondary,
                 ),
@@ -234,7 +234,7 @@ class _WifiStepPageState extends ConsumerState<WifiStepPage> {
             child: TextButton(
               onPressed: _loading ? null : _loadScan,
               child: const Text(
-                '重新扫描 WiFi',
+                '刷新',
                 style: TextStyle(color: AppColors.textSecondary),
               ),
             ),
