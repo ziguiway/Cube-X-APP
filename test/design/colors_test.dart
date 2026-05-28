@@ -16,7 +16,7 @@ void main() {
   });
 
   test('AppColors.background is light gray', () {
-    expect(AppColors.background, const Color(0xFFFAFAFA));
+    expect(AppColors.background, const Color(0xFFF4F5F8));
   });
 
   test('AppColors.textPrimary matches primary', () {

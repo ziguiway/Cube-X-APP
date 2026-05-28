@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../design/colors.dart';
+import '../../design/decorations.dart';
 
-/// A 4-card grid (2x2) for mood selection.
-/// Each card shows an emoji + label.
-/// Highlights current mood with AppColors.accent background.
+/// 2×2 mood grid with tactile selection states.
 class MoodSelector extends StatelessWidget {
   const MoodSelector({
     super.key,
@@ -29,40 +28,50 @@ class MoodSelector extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        crossAxisSpacing: 8,
-        mainAxisSpacing: 8,
-        childAspectRatio: 2.2,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 2.1,
       ),
       itemCount: _moods.length,
       itemBuilder: (context, index) {
         final mood = _moods[index];
         final isSelected = mood['key'] == currentMood;
-        return GestureDetector(
-          onTap: () => onMoodSelected(mood['key']!),
-          child: Container(
-            decoration: BoxDecoration(
-              color: isSelected ? AppColors.accent : AppColors.cardBackground,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isSelected ? AppColors.accent : AppColors.divider,
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  mood['emoji']!,
-                  style: const TextStyle(fontSize: 20),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  mood['label']!,
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : AppColors.textPrimary,
-                    fontWeight: FontWeight.w500,
+        return Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => onMoodSelected(mood['key']!),
+            borderRadius: BorderRadius.circular(14),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              decoration: isSelected
+                  ? AppDecorations.accentGradient.copyWith(
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.accent.withOpacity(0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    )
+                  : AppDecorations.card(elevated: false),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    mood['emoji']!,
+                    style: const TextStyle(fontSize: 22),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Text(
+                    mood['label']!,
+                    style: TextStyle(
+                      color: isSelected ? Colors.white : AppColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );

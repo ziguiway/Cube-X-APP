@@ -26,26 +26,28 @@ class AppBottomNav extends StatelessWidget {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 12 + bottomInset),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 10 + bottomInset),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(32),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: AppColors.cardBackground.withOpacity(0.92),
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: AppColors.divider),
+              color: AppColors.cardBackground.withOpacity(0.88),
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(
+                color: AppColors.borderSubtle.withOpacity(0.9),
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.08),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
+                  color: AppColors.primary.withOpacity(0.12),
+                  blurRadius: 32,
+                  offset: const Offset(0, 12),
                 ),
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              padding: const EdgeInsets.all(6),
               child: Row(
                 children: List.generate(_items.length, (index) {
                   final item = _items[index];
@@ -91,45 +93,62 @@ class _NavTab extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
+          duration: const Duration(milliseconds: 240),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: selected
-                ? AppColors.primary.withOpacity(0.08)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
+            gradient: selected
+                ? const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppColors.primary,
+                      AppColors.primaryDeep,
+                    ],
+                  )
+                : null,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: AppColors.primary.withOpacity(0.28),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
+              AnimatedScale(
+                scale: selected ? 1.05 : 1.0,
+                duration: const Duration(milliseconds: 200),
+                child: Icon(
+                  selected ? item.selectedIcon : item.icon,
+                  size: selected ? 24 : 22,
+                  color: selected ? Colors.white : AppColors.textMuted,
+                ),
+              ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 200),
                 curve: Curves.easeOutCubic,
-                width: selected ? 40 : 0,
-                height: 3,
-                margin: const EdgeInsets.only(bottom: 4),
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.accent : Colors.transparent,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              Icon(
-                selected ? item.selectedIcon : item.icon,
-                size: 22,
-                color: selected ? AppColors.primary : AppColors.textMuted,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                item.label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: selected ? AppColors.primary : AppColors.textMuted,
-                  height: 1.1,
-                ),
+                child: selected
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          item.label,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                            height: 1.1,
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
               ),
             ],
           ),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/ble/ble_constants.dart';
 import '../../design/colors.dart';
 import '../../design/components.dart';
+import '../../design/decorations.dart';
 import '../../domain/models/device_status.dart';
 import '../../providers.dart';
 import '../connection/wifi_step_page.dart';
@@ -20,99 +21,55 @@ class SettingsPage extends ConsumerWidget {
     final statusAsync = ref.watch(_deviceStatusProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('设置'),
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.textPrimary,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-        children: [
-          _buildWifiSection(context),
-          const SizedBox(height: 12),
-          _buildCarouselSection(context),
-          const SizedBox(height: 12),
-          _buildDeviceInfoSection(context, statusAsync),
-          const SizedBox(height: 12),
-          _buildAboutSection(context),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWifiSection(BuildContext context) {
-    return AppCard(
-      child: ListTile(
-        leading: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: const Icon(Icons.wifi, color: AppColors.primary, size: 20),
-        ),
-        title: const Text(
-          'WiFi 配网',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        subtitle: const Text(
-          '重新配置设备 WiFi 连接',
-          style: TextStyle(color: AppColors.textSecondary),
-        ),
-        trailing: const Icon(
-          Icons.chevron_right,
-          color: AppColors.textMuted,
-        ),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const WifiStepPage()),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildCarouselSection(BuildContext context) {
-    return AppCard(
-      child: ListTile(
-        leading: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: const Icon(
-            Icons.view_carousel,
-            color: AppColors.primary,
-            size: 20,
+      backgroundColor: Colors.transparent,
+      body: AppMeshBackground(
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+            children: [
+              const AppPageHeader(
+                title: '设置',
+                subtitle: '网络、轮播与设备信息',
+              ),
+              AppCard(
+                child: AppListTile(
+                  icon: Icons.wifi_rounded,
+                  title: 'WiFi 配网',
+                  subtitle: '重新配置设备 WiFi 连接',
+                  iconTint: AppColors.info,
+                  iconBackground: AppColors.infoSoft,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const WifiStepPage()),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              AppCard(
+                child: AppListTile(
+                  icon: Icons.view_carousel_rounded,
+                  title: '轮播配置',
+                  subtitle: '设置页面轮播模式',
+                  iconTint: AppColors.primary,
+                  iconBackground: AppColors.accentSoft,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const CarouselSettings(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              _buildDeviceInfoSection(context, statusAsync),
+              const SizedBox(height: 12),
+              _buildAboutSection(context),
+            ],
           ),
         ),
-        title: const Text(
-          '轮播配置',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        subtitle: const Text(
-          '设置页面轮播模式',
-          style: TextStyle(color: AppColors.textSecondary),
-        ),
-        trailing: const Icon(
-          Icons.chevron_right,
-          color: AppColors.textMuted,
-        ),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const CarouselSettings()),
-          );
-        },
       ),
     );
   }
@@ -163,7 +120,7 @@ class SettingsPage extends ConsumerWidget {
       children: [
         _buildStatusRow(
           context,
-          icon: Icons.bluetooth,
+          icon: Icons.bluetooth_rounded,
           label: 'BLE 状态',
           value: status.bleLabel,
           active: status.bleConnected,
@@ -171,7 +128,7 @@ class SettingsPage extends ConsumerWidget {
         const Divider(height: 1, color: AppColors.divider),
         _buildStatusRow(
           context,
-          icon: Icons.wifi,
+          icon: Icons.wifi_rounded,
           label: 'WiFi 状态',
           value: status.wifiLabel,
           active: status.wifiConnected,
@@ -179,7 +136,7 @@ class SettingsPage extends ConsumerWidget {
         const Divider(height: 1, color: AppColors.divider),
         _buildStatusRow(
           context,
-          icon: Icons.language,
+          icon: Icons.language_rounded,
           label: 'IP 地址',
           value: status.ipAddress ?? '--',
           active: status.ipAddress != null,
@@ -187,7 +144,7 @@ class SettingsPage extends ConsumerWidget {
         const Divider(height: 1, color: AppColors.divider),
         _buildStatusRow(
           context,
-          icon: Icons.pages,
+          icon: Icons.dashboard_customize_outlined,
           label: '当前页面',
           value: status.pageLabel,
           active: true,
@@ -207,7 +164,12 @@ class SettingsPage extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: AppColors.textMuted),
+          MetricIconBadge(
+            icon: icon,
+            tint: active ? AppColors.primary : AppColors.textMuted,
+            background:
+                active ? AppColors.surfaceMuted : AppColors.background,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -225,7 +187,7 @@ class SettingsPage extends ConsumerWidget {
             style: TextStyle(
               color: active ? AppColors.textPrimary : AppColors.textMuted,
               fontSize: 14,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -273,7 +235,8 @@ class SettingsPage extends ConsumerWidget {
               value,
               style: const TextStyle(
                 color: AppColors.textPrimary,
-                fontSize: 14,
+                fontSize: 13,
+                fontFamily: 'monospace',
               ),
             ),
           ),
@@ -283,7 +246,6 @@ class SettingsPage extends ConsumerWidget {
   }
 }
 
-/// Provider that fetches device status from the repository.
 final _deviceStatusProvider = FutureProvider<DeviceStatus?>((ref) async {
   final repo = ref.watch(deviceRepositoryProvider);
   return repo.getDeviceStatus();

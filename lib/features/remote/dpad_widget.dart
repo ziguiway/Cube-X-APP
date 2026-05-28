@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../design/colors.dart';
+import '../../design/decorations.dart';
 
-/// A cross-shaped directional pad with 5 buttons:
-/// Up, Down, Left, Right, and Stop (center).
+/// Cross-shaped directional pad: up / down / left / right + center stop.
 class DpadWidget extends StatelessWidget {
   const DpadWidget({
     super.key,
@@ -21,40 +21,44 @@ class DpadWidget extends StatelessWidget {
   final VoidCallback onStop;
 
   static const _gap = 6.0;
-  static const _buttonSize = 48.0;
+  static const _buttonSize = 52.0;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _DpadButton(
-          icon: Icons.keyboard_arrow_up_rounded,
-          onTap: onForward,
-        ),
-        const SizedBox(height: _gap),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _DpadButton(
-              icon: Icons.keyboard_arrow_left_rounded,
-              onTap: onLeft,
-            ),
-            const SizedBox(width: _gap),
-            _StopButton(onTap: onStop),
-            const SizedBox(width: _gap),
-            _DpadButton(
-              icon: Icons.keyboard_arrow_right_rounded,
-              onTap: onRight,
-            ),
-          ],
-        ),
-        const SizedBox(height: _gap),
-        _DpadButton(
-          icon: Icons.keyboard_arrow_down_rounded,
-          onTap: onBackward,
-        ),
-      ],
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: AppDecorations.controllerWell,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _DpadButton(
+            icon: Icons.keyboard_arrow_up_rounded,
+            onTap: onForward,
+          ),
+          const SizedBox(height: _gap),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _DpadButton(
+                icon: Icons.keyboard_arrow_left_rounded,
+                onTap: onLeft,
+              ),
+              const SizedBox(width: _gap),
+              _StopButton(onTap: onStop),
+              const SizedBox(width: _gap),
+              _DpadButton(
+                icon: Icons.keyboard_arrow_right_rounded,
+                onTap: onRight,
+              ),
+            ],
+          ),
+          const SizedBox(height: _gap),
+          _DpadButton(
+            icon: Icons.keyboard_arrow_down_rounded,
+            onTap: onBackward,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -67,20 +71,28 @@ class _DpadButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: DpadWidget._buttonSize,
-      height: DpadWidget._buttonSize,
-      child: Material(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Center(
-            child: Icon(icon, color: Colors.white, size: 26),
-          ),
+    return _PressablePadButton(
+      size: DpadWidget._buttonSize,
+      onTap: onTap,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primary,
+            AppColors.primaryDeep,
+          ],
         ),
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withOpacity(0.25),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
+      child: Icon(icon, color: Colors.white, size: 28),
     );
   }
 }
@@ -92,25 +104,66 @@ class _StopButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: DpadWidget._buttonSize,
-      height: DpadWidget._buttonSize,
-      child: Material(
-        color: AppColors.accent,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: const Center(
-            child: Text(
-              '停',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+    return _PressablePadButton(
+      size: DpadWidget._buttonSize,
+      onTap: onTap,
+      decoration: AppDecorations.accentGradient.copyWith(
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.accent.withOpacity(0.4),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
+        ],
+      ),
+      child: const Text(
+        '停',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+class _PressablePadButton extends StatefulWidget {
+  const _PressablePadButton({
+    required this.size,
+    required this.onTap,
+    required this.decoration,
+    required this.child,
+  });
+
+  final double size;
+  final VoidCallback onTap;
+  final BoxDecoration decoration;
+  final Widget child;
+
+  @override
+  State<_PressablePadButton> createState() => _PressablePadButtonState();
+}
+
+class _PressablePadButtonState extends State<_PressablePadButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _pressed ? 0.94 : 1,
+        duration: const Duration(milliseconds: 100),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          width: widget.size,
+          height: widget.size,
+          decoration: widget.decoration,
+          child: Center(child: widget.child),
         ),
       ),
     );

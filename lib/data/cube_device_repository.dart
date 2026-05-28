@@ -116,15 +116,33 @@ class CubeDeviceRepository implements DeviceRepository {
 
   @override
   Future<DeviceStatus?> getDeviceStatus() async {
+    // STATUS may still return status_placeholder; GET_WIFI is authoritative for WiFi.
+    final wifi = await getWifiStatus();
+    final bleUp = _ble.isConnected;
+
     final res = await _ble.sendCommand(
       BleCommand.status(),
       accept: acceptDataOrFail,
     );
-    if (res is BleFail) return null;
-    if (res is BleData && res.payload == 'status_placeholder') {
-      return DeviceStatus.placeholder;
+
+    if (res is BleFail) {
+      return bleUp ? DeviceStatus.fromWifi(bleConnected: true, wifi: wifi) : null;
     }
-    return BleCommand.parseDeviceStatus(res);
+
+    if (res is BleData && res.payload == 'status_placeholder') {
+      return DeviceStatus.fromWifi(
+        bleConnected: bleUp,
+        wifi: wifi,
+        isPlaceholder: true,
+      );
+    }
+
+    final status = BleCommand.parseDeviceStatus(res);
+    if (status == null) {
+      return bleUp ? DeviceStatus.fromWifi(bleConnected: true, wifi: wifi) : null;
+    }
+
+    return status.withWifi(wifi);
   }
 
   @override

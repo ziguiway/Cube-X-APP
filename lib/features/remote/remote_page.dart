@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/ble/ble_constants.dart';
 import '../../design/colors.dart';
 import '../../design/components.dart';
+import '../../design/decorations.dart';
 import '../../providers.dart';
 import 'dpad_widget.dart';
 
@@ -45,79 +46,131 @@ class _RemotePageState extends ConsumerState<RemotePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-          child: AppCard(
+      backgroundColor: Colors.transparent,
+      body: AppMeshBackground(
+        child: SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SectionLabel(text: '电机控制', centered: true),
-                const SizedBox(height: 14),
-                Center(
-                  child: DpadWidget(
-                    onForward: () =>
-                        _sendMotorCommand(MotorDirections.forward),
-                    onBackward: () =>
-                        _sendMotorCommand(MotorDirections.backward),
-                    onLeft: () => _sendMotorCommand(MotorDirections.left),
-                    onRight: () => _sendMotorCommand(MotorDirections.right),
-                    onStop: _stopMotor,
-                  ),
+                const AppPageHeader(
+                  title: '遥控',
+                  subtitle: '电机方向与设备页面切换',
                 ),
-                const SizedBox(height: 16),
-                const SectionLabel(text: '速度', centered: true),
-                const SizedBox(height: 8),
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    trackHeight: 8,
-                    activeTrackColor: AppColors.accent,
-                    inactiveTrackColor: AppColors.sliderTrack,
-                    thumbColor: AppColors.accent,
-                    overlayColor: AppColors.accent.withOpacity(0.12),
-                    thumbShape:
-                        const RoundSliderThumbShape(enabledThumbRadius: 8),
-                    overlayShape:
-                        const RoundSliderOverlayShape(overlayRadius: 16),
-                  ),
-                  child: Slider(
-                    value: _speed,
-                    min: 0,
-                    max: 100,
-                    divisions: 10,
-                    onChanged: (v) => setState(() => _speed = v),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Divider(height: 1, color: AppColors.divider),
-                const SizedBox(height: 12),
-                const SectionLabel(text: '页面切换', centered: true),
-                const SizedBox(height: 8),
-                Row(
-                  children: List.generate(_pageLabels.length, (index) {
-                    final isActive = _activePage == index;
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          left: index == 0 ? 0 : 2,
-                          right: index == _pageLabels.length - 1 ? 0 : 2,
-                        ),
-                        child: _PageChip(
-                          label: _pageLabels[index],
-                          active: isActive,
-                          onTap: () => _switchPage(index),
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SectionLabel(text: '电机控制', centered: true),
+                      const SizedBox(height: 16),
+                      Center(
+                        child: DpadWidget(
+                          onForward: () =>
+                              _sendMotorCommand(MotorDirections.forward),
+                          onBackward: () =>
+                              _sendMotorCommand(MotorDirections.backward),
+                          onLeft: () =>
+                              _sendMotorCommand(MotorDirections.left),
+                          onRight: () =>
+                              _sendMotorCommand(MotorDirections.right),
+                          onStop: _stopMotor,
                         ),
                       ),
-                    );
-                  }),
+                      const SizedBox(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const SectionLabel(text: '速度'),
+                          Text(
+                            '${_speed.round()}%',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  color: AppColors.accent,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      _SpeedMeter(value: _speed),
+                      const SizedBox(height: 4),
+                      Slider(
+                        value: _speed,
+                        min: 0,
+                        max: 100,
+                        divisions: 10,
+                        onChanged: (v) => setState(() => _speed = v),
+                      ),
+                      const SizedBox(height: 12),
+                      const Divider(height: 1, color: AppColors.divider),
+                      const SizedBox(height: 16),
+                      const SectionLabel(text: '页面切换', centered: true),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: List.generate(_pageLabels.length, (index) {
+                          final isActive = _activePage == index;
+                          return Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                left: index == 0 ? 0 : 3,
+                                right: index == _pageLabels.length - 1 ? 0 : 3,
+                              ),
+                              child: _PageChip(
+                                label: _pageLabels[index],
+                                active: isActive,
+                                onTap: () => _switchPage(index),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SpeedMeter extends StatelessWidget {
+  const _SpeedMeter({required this.value});
+
+  final double value;
+
+  @override
+  Widget build(BuildContext context) {
+    final filled = (value / 10).round().clamp(0, 10);
+
+    return Row(
+      children: List.generate(10, (index) {
+        final active = index < filled;
+        return Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(left: index == 0 ? 0 : 3),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              height: 6,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(3),
+                gradient: active
+                    ? const LinearGradient(
+                        colors: [AppColors.accent, AppColors.accentLight],
+                      )
+                    : null,
+                color: active ? null : AppColors.sliderTrack,
+              ),
+            ),
+          ),
+        );
+      }),
     );
   }
 }
@@ -136,13 +189,29 @@ class _PageChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: active ? AppColors.primary : AppColors.surfaceMuted,
-      borderRadius: BorderRadius.circular(8),
+      color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: active ? AppColors.primary : AppColors.surfaceMuted,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: active ? AppColors.primary : AppColors.borderSubtle,
+            ),
+            boxShadow: active
+                ? [
+                    BoxShadow(
+                      color: AppColors.primary.withOpacity(0.2),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
           child: Text(
             label,
             textAlign: TextAlign.center,

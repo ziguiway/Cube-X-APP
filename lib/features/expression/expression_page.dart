@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/ble/ble_constants.dart';
 import '../../design/colors.dart';
 import '../../design/components.dart';
+import '../../design/decorations.dart';
 import '../../domain/models/ble_response.dart';
 import '../../providers.dart';
 import 'eye_preview.dart';
@@ -87,99 +88,173 @@ class _ExpressionPageState extends ConsumerState<ExpressionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('表情'),
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!_pageReady)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 12),
-                child: Text(
-                  '正在切换到表情页面…',
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-              ),
-            EyePreview(mood: _currentMood, eyePosition: _eyePosition),
-            const SizedBox(height: 24),
-            const SectionLabel(text: '心情'),
-            const SizedBox(height: 8),
-            MoodSelector(
-              currentMood: _currentMood,
-              onMoodSelected: _onMoodSelected,
-            ),
-            const SizedBox(height: 24),
-            const SectionLabel(text: '动画'),
-            const SizedBox(height: 8),
-            Row(
+      backgroundColor: Colors.transparent,
+      body: AppMeshBackground(
+        child: SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: AppButton(
-                    label: '眨眼',
-                    onPressed: () => _triggerAnimation(ExpressionAnims.blink),
+                const AppPageHeader(
+                  title: '表情',
+                  subtitle: '预览并同步到 Cube 屏幕',
+                ),
+                if (!_pageReady)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.warningSoft,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.warning.withOpacity(0.3),
+                      ),
+                    ),
+                    child: const Row(
+                      children: [
+                        SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.warning,
+                          ),
+                        ),
+                        SizedBox(width: 10),
+                        Text(
+                          '正在切换到表情页面…',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                EyePreview(mood: _currentMood, eyePosition: _eyePosition),
+                const SizedBox(height: 20),
+                AppSectionCard(
+                  title: '心情',
+                  child: MoodSelector(
+                    currentMood: _currentMood,
+                    onMoodSelected: _onMoodSelected,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: AppButton(
-                    label: '困惑',
-                    onPressed: () =>
-                        _triggerAnimation(ExpressionAnims.confused),
-                  ),
+                const SizedBox(height: 12),
+                AppSectionCard(
+                  title: '动画',
+                  child: Row(
+                        children: [
+                          Expanded(
+                            child: AppButton(
+                              label: '眨眼',
+                              compact: true,
+                              onPressed: () =>
+                                  _triggerAnimation(ExpressionAnims.blink),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: AppButton(
+                              label: '困惑',
+                              compact: true,
+                              onPressed: () =>
+                                  _triggerAnimation(ExpressionAnims.confused),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: AppButton(
+                              label: '大笑',
+                              compact: true,
+                              onPressed: () =>
+                                  _triggerAnimation(ExpressionAnims.laugh),
+                            ),
+                          ),
+                        ],
+                      ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: AppButton(
-                    label: '大笑',
-                    onPressed: () => _triggerAnimation(ExpressionAnims.laugh),
-                  ),
+                const SizedBox(height: 12),
+                AppSectionCard(
+                  title: '视线',
+                  child: GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                          childAspectRatio: 1.35,
+                        ),
+                        itemCount: 9,
+                        itemBuilder: (context, index) {
+                          final pos = _gazeGrid[index ~/ 3][index % 3];
+                          final selected = pos == _eyePosition;
+                          return Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(12),
+                              onTap: () => _setEyePosition(pos),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                decoration: BoxDecoration(
+                                  gradient: selected
+                                      ? const LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [
+                                            AppColors.primary,
+                                            AppColors.primaryDeep,
+                                          ],
+                                        )
+                                      : null,
+                                  color: selected
+                                      ? null
+                                      : AppColors.surfaceMuted,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: selected
+                                        ? AppColors.primary
+                                        : AppColors.borderSubtle,
+                                  ),
+                                  boxShadow: selected
+                                      ? [
+                                          BoxShadow(
+                                            color: AppColors.primary
+                                                .withOpacity(0.22),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    _gazeLabels[pos]!,
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      color: selected
+                                          ? Colors.white
+                                          : AppColors.textPrimary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                 ),
               ],
             ),
-            const SizedBox(height: 24),
-            const SectionLabel(text: '视线'),
-            const SizedBox(height: 8),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-                childAspectRatio: 1.4,
-              ),
-              itemCount: 9,
-              itemBuilder: (context, index) {
-                final pos = _gazeGrid[index ~/ 3][index % 3];
-                final selected = pos == _eyePosition;
-                return Material(
-                  color: selected ? AppColors.accent : AppColors.cardBackground,
-                  borderRadius: BorderRadius.circular(8),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () => _setEyePosition(pos),
-                    child: Center(
-                      child: Text(
-                        _gazeLabels[pos]!,
-                        style: TextStyle(
-                          fontSize: 20,
-                          color:
-                              selected ? Colors.white : AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );

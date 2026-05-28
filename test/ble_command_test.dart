@@ -47,8 +47,26 @@ void main() {
     final r = BleCommand.parseResponse('DATA:1,connected,192.168.1.10,3,6');
     final s = BleCommand.parseDeviceStatus(r);
     expect(s!.bleConnected, true);
+    expect(s.wifiConnected, true);
     expect(s.pageId, 3);
     expect(s.ipAddress, '192.168.1.10');
+  });
+
+  test('DeviceStatus.withWifi prefers GET_WIFI', () {
+    const status = DeviceStatus(
+      bleConnected: true,
+      wifiPhase: WifiPhase.disconnected,
+      pageId: 2,
+      stateId: 5,
+    );
+    const wifi = WifiStatus(
+      phase: WifiPhase.connected,
+      ipAddress: '192.168.1.8',
+    );
+    final merged = status.withWifi(wifi);
+    expect(merged.wifiConnected, true);
+    expect(merged.ipAddress, '192.168.1.8');
+    expect(merged.pageId, 2);
   });
 
   test('parse STATUS with config sub', () {

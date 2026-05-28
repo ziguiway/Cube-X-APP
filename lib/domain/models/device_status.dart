@@ -30,6 +30,36 @@ class DeviceStatus {
 
   bool get wifiConnected => wifiPhase == WifiPhase.connected;
 
+  /// Prefer [wifi] from `GET_WIFI` — firmware `STATUS` may still be a placeholder.
+  DeviceStatus withWifi(WifiStatus wifi) {
+    return DeviceStatus(
+      bleConnected: bleConnected,
+      wifiPhase: wifi.phase,
+      ipAddress: wifi.ipAddress ?? ipAddress,
+      pageId: pageId,
+      stateId: stateId,
+      configSubState: configSubState,
+      isPlaceholder: isPlaceholder,
+    );
+  }
+
+  static DeviceStatus fromWifi({
+    required bool bleConnected,
+    required WifiStatus wifi,
+    int pageId = -1,
+    int stateId = 0,
+    bool isPlaceholder = false,
+  }) {
+    return DeviceStatus(
+      bleConnected: bleConnected,
+      wifiPhase: wifi.phase,
+      ipAddress: wifi.ipAddress,
+      pageId: pageId,
+      stateId: stateId,
+      isPlaceholder: isPlaceholder,
+    );
+  }
+
   static DeviceStatus? fromDataPayload(String payload) {
     final parts = payload.split(',');
     if (parts.length < 5) return null;
@@ -48,12 +78,7 @@ class DeviceStatus {
     final wifiStr = parts[1];
     final bt = parts[0] == '1';
 
-    final phase = switch (wifiStr) {
-      'connected' => WifiPhase.connected,
-      'connecting' => WifiPhase.connecting,
-      'failed' => WifiPhase.failed,
-      _ => WifiPhase.disconnected,
-    };
+    final phase = _wifiPhaseFromToken(wifiStr);
 
     return DeviceStatus(
       bleConnected: bt,
@@ -92,6 +117,18 @@ class DeviceStatus {
     3: '行情',
     4: '表情',
   };
+  static WifiPhase _wifiPhaseFromToken(String token) {
+    if (token == 'connected' || token.startsWith('connected,')) {
+      return WifiPhase.connected;
+    }
+    return switch (token) {
+      'connecting' => WifiPhase.connecting,
+      'failed' || 'connect_failed' => WifiPhase.failed,
+      'disconnected' => WifiPhase.disconnected,
+      _ => WifiPhase.disconnected,
+    };
+  }
+
   static const _stateLabels = {
     1: '启动',
     8: '等待蓝牙',
