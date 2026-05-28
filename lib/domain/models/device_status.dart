@@ -6,6 +6,7 @@ class DeviceStatus {
     required this.bleConnected,
     required this.wifiPhase,
     this.ipAddress,
+    this.wifiSsid,
     required this.pageId,
     required this.stateId,
     this.configSubState,
@@ -24,6 +25,7 @@ class DeviceStatus {
   final bool bleConnected;
   final WifiPhase wifiPhase;
   final String? ipAddress;
+  final String? wifiSsid;
   final int pageId;
   final int stateId;
   final int? configSubState;
@@ -36,6 +38,7 @@ class DeviceStatus {
       bleConnected: bleConnected,
       wifiPhase: wifi.phase,
       ipAddress: wifi.ipAddress ?? ipAddress,
+      wifiSsid: wifi.ssid ?? wifiSsid,
       pageId: pageId,
       stateId: stateId,
       configSubState: configSubState,
@@ -54,6 +57,7 @@ class DeviceStatus {
       bleConnected: bleConnected,
       wifiPhase: wifi.phase,
       ipAddress: wifi.ipAddress,
+      wifiSsid: wifi.ssid,
       pageId: pageId,
       stateId: stateId,
       isPlaceholder: isPlaceholder,
@@ -90,11 +94,21 @@ class DeviceStatus {
     );
   }
 
-  WifiStatus get wifiStatus => WifiStatus(phase: wifiPhase, ipAddress: ipAddress);
+  WifiStatus get wifiStatus => WifiStatus(phase: wifiPhase, ipAddress: ipAddress, ssid: wifiSsid);
 
   String get bleLabel => bleConnected ? '已连接' : '未连接';
 
-  String get wifiLabel => wifiStatus.label;
+  String get wifiLabel => wifiStatus.displayTitle;
+
+  String? get wifiSubtitle => wifiStatus.displaySubtitle;
+
+  String? get heroNetworkLine {
+    if (!wifiConnected) return null;
+    final name = wifiSsid;
+    final ip = ipAddress;
+    if (name != null && ip != null) return '$name · $ip';
+    return name ?? ip;
+  }
 
   String get pageLabel => isPlaceholder
       ? '设备状态接口待固件实现'

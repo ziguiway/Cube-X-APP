@@ -33,6 +33,13 @@ class DeviceSnapshot {
 
   bool get isLoading => status == null;
 
+  /// BLE session is up — for dashboard "在线" tiles (not full WiFi readiness).
+  bool get isBleOnline {
+    if (!phoneLinked || isLoading) return false;
+    // Trust the live BLE link when STATUS payload is placeholder or stale.
+    return _s.bleConnected || phoneLinked;
+  }
+
   DeviceStatus get _s => status ?? DeviceStatus.placeholder;
 
   DeviceHealth get health {
@@ -91,8 +98,11 @@ class DeviceSnapshot {
 
   String get _readyMessage {
     final s = _s;
-    if (s.wifiConnected && s.ipAddress != null) {
-      return '手机已连接 · 设备在局域网 ${s.ipAddress}';
+    if (s.wifiConnected && s.wifiSsid != null) {
+      final ip = s.ipAddress;
+      return ip != null
+          ? '已连上 ${s.wifiSsid} · $ip'
+          : '已连上 ${s.wifiSsid}';
     }
     if (s.wifiConnected) return '手机已连接 · 设备 WiFi 已接通';
     return '手机蓝牙已连接，可遥控与调试表情';
@@ -135,10 +145,8 @@ class DeviceSnapshot {
     final s = _s;
     return ConnectionInfo(
       title: '设备 WiFi',
-      value: s.wifiShortLabel,
-      detail: s.wifiConnected && s.ipAddress != null
-          ? '局域网地址 ${s.ipAddress}'
-          : _wifiDetailHint(s),
+      value: s.wifiLabel,
+      detail: s.wifiSubtitle ?? _wifiDetailHint(s),
       ok: s.wifiPhase == WifiPhase.connected,
       icon: Icons.wifi_rounded,
       tint: AppSnapshotColors.wifi,
@@ -225,12 +233,9 @@ abstract final class AppSnapshotColors {
 }
 
 extension DeviceStatusHomePresentation on DeviceStatus {
-  String get wifiShortLabel => switch (wifiPhase) {
-        WifiPhase.disconnected => '未连接',
-        WifiPhase.connecting => '连接中',
-        WifiPhase.connected => '已连接',
-        WifiPhase.failed => '连接失败',
-      };
+  String get wifiShortLabel => wifiLabel;
+
+  String? get wifiDetailSubtitle => wifiSubtitle;
 
   String? get pageDescription => switch (pageId) {
         0 => '立方体屏幕显示当前时间',

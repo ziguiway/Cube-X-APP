@@ -18,12 +18,22 @@ class CubeDeviceRepository implements DeviceRepository {
 
   final BleClient _ble;
   String? _deviceName;
+  String? _connectedWifiSsid;
 
   @override
   bool get isConnected => _ble.isConnected;
 
   @override
   String? get connectedDeviceName => _deviceName;
+
+  @override
+  String? get connectedWifiSsid => _connectedWifiSsid;
+
+  WifiStatus _enrichWifi(WifiStatus wifi) => WifiStatus(
+        phase: wifi.phase,
+        ipAddress: wifi.ipAddress,
+        ssid: _connectedWifiSsid,
+      );
 
   @override
   Stream<List<ScannedDevice>> scanDevices({Duration timeout = const Duration(seconds: 8)}) {
@@ -79,6 +89,7 @@ class CubeDeviceRepository implements DeviceRepository {
   Future<void> disconnect() async {
     await _ble.disconnect();
     _deviceName = null;
+    _connectedWifiSsid = null;
   }
 
   @override
@@ -97,10 +108,14 @@ class CubeDeviceRepository implements DeviceRepository {
     if (err != null) {
       return BleFail(err);
     }
-    return _ble.sendCommand(
+    final res = await _ble.sendCommand(
       BleCommand.setWifi(ssid, password),
       accept: acceptOkOrFail,
     );
+    if (res is BleOk) {
+      _connectedWifiSsid = ssid;
+    }
+    return res;
   }
 
   @override
@@ -109,15 +124,25 @@ class CubeDeviceRepository implements DeviceRepository {
       BleCommand.getWifi(),
       accept: acceptDataOrFail,
     );
-    return BleCommand.parseWifiStatus(res) ??
+    final wifi = BleCommand.parseWifiStatus(res) ??
         const WifiStatus(phase: WifiPhase.disconnected);
+    return _enrichWifi(wifi);
   }
 
 
   @override
   Future<DeviceStatus?> getDeviceStatus() async {
     // STATUS may still return status_placeholder; GET_WIFI is authoritative for WiFi.
-    final wifi = await getWifiStatus();
+    final wifiRaw = await _ble.sendCommand(
+      BleCommand.getWifi(),
+      accept: acceptDataOrFail,
+    );
+    final wifiParsed = wifiRaw is BleData
+        ? BleCommand.parseWifiStatus(wifiRaw)
+        : null;
+    final wifi = _enrichWifi(
+      wifiParsed ?? const WifiStatus(phase: WifiPhase.disconnected),
+    );
     final bleUp = _ble.isConnected;
 
     final res = await _ble.sendCommand(
@@ -151,7 +176,7 @@ class CubeDeviceRepository implements DeviceRepository {
         .where((r) => r is BleData)
         .map((r) => BleCommand.parseWifiStatus(r))
         .where((s) => s != null)
-        .map((s) => s!);
+        .map((s) => _enrichWifi(s!));
   }
 
   @override

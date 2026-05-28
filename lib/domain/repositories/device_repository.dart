@@ -12,6 +12,7 @@ abstract class DeviceRepository {
   Future<void> disconnect();
   bool get isConnected;
   String? get connectedDeviceName;
+  String? get connectedWifiSsid;
 
   Future<List<WifiAp>> scanWifi();
   Future<BleResponse> provisionWifi(String ssid, String password);

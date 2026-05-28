@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/ble/ble_constants.dart';
 import '../../design/colors.dart';
-import '../../design/components.dart';
 import '../../design/decorations.dart';
 import '../../design/soft_companion_widgets.dart';
 import '../../providers.dart';
@@ -20,7 +19,6 @@ class RemotePage extends ConsumerStatefulWidget {
 
 class _RemotePageState extends ConsumerState<RemotePage> {
   static const _motorKeepAliveInterval = Duration(milliseconds: 800);
-  /// 轻点也要有明显位移，短于此时长的按压会延迟发 STOP。
   static const _minTapRunDuration = Duration(milliseconds: 400);
 
   double _speed = 60;
@@ -31,15 +29,11 @@ class _RemotePageState extends ConsumerState<RemotePage> {
   int _motorStopGeneration = 0;
 
   static const _pages = [
-    _PageOption(id: 0, label: '时钟', icon: Icons.schedule_rounded),
-    _PageOption(id: 1, label: '加密', icon: Icons.currency_bitcoin_rounded),
-    _PageOption(id: 2, label: '天气', icon: Icons.cloud_rounded),
-    _PageOption(id: 3, label: '行情', icon: Icons.trending_up_rounded),
-    _PageOption(
-      id: 4,
-      label: '表情',
-      icon: Icons.sentiment_satisfied_alt_rounded,
-    ),
+    _PageOption(id: 0, label: '时钟', emoji: '🕐'),
+    _PageOption(id: 1, label: '加密', emoji: '₿'),
+    _PageOption(id: 2, label: '天气', emoji: '☁️'),
+    _PageOption(id: 3, label: '行情', emoji: '📈'),
+    _PageOption(id: 4, label: '表情', emoji: '😊'),
   ];
 
   @override
@@ -50,13 +44,11 @@ class _RemotePageState extends ConsumerState<RemotePage> {
   }
 
   void _sendMotorCommand(String direction) {
-    final repo = ref.read(deviceRepositoryProvider);
-    repo.sendMotorCommand(direction, _speed.round());
+    ref.read(deviceRepositoryProvider).sendMotorCommand(direction, _speed.round());
   }
 
   void _stopMotor() {
-    final repo = ref.read(deviceRepositoryProvider);
-    repo.stopMotor();
+    ref.read(deviceRepositoryProvider).stopMotor();
   }
 
   void _onDirectionDown(String direction) {
@@ -100,19 +92,13 @@ class _RemotePageState extends ConsumerState<RemotePage> {
   void _onEmergencyStop() => _onDirectionUp();
 
   void _switchPage(int pageId) {
-    final repo = ref.read(deviceRepositoryProvider);
-    repo.switchPage(pageId);
+    ref.read(deviceRepositoryProvider).switchPage(pageId);
     setState(() => _activePage = pageId);
-  }
-
-  void _setSpeedPreset(double value) {
-    setState(() => _speed = value);
   }
 
   @override
   Widget build(BuildContext context) {
-    final repo = ref.watch(deviceRepositoryProvider);
-    final isConnected = repo.isConnected;
+    final isConnected = ref.watch(deviceRepositoryProvider).isConnected;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -121,7 +107,7 @@ class _RemotePageState extends ConsumerState<RemotePage> {
           bottom: false,
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -133,21 +119,19 @@ class _RemotePageState extends ConsumerState<RemotePage> {
                     active: isConnected,
                   ),
                 ),
-                _DisplayPagesCard(
+                _ScreenPickerCard(
                   pages: _pages,
                   activePage: _activePage,
                   onSelect: _switchPage,
                 ),
-                const SizedBox(height: 12),
-                _DriveControlCard(
+                const SizedBox(height: 14),
+                _MotionCard(
                   enabled: isConnected,
                   speed: _speed,
                   onSpeedChanged: (v) => setState(() => _speed = v),
-                  onSpeedPreset: _setSpeedPreset,
-                  onForwardDown: () =>
-                      _onDirectionDown(MotorDirections.forward),
-                  onBackwardDown: () =>
-                      _onDirectionDown(MotorDirections.backward),
+                  onSpeedPreset: (v) => setState(() => _speed = v),
+                  onForwardDown: () => _onDirectionDown(MotorDirections.forward),
+                  onBackwardDown: () => _onDirectionDown(MotorDirections.backward),
                   onLeftDown: () => _onDirectionDown(MotorDirections.left),
                   onRightDown: () => _onDirectionDown(MotorDirections.right),
                   onDirectionUp: _onDirectionUp,
@@ -166,16 +150,127 @@ class _PageOption {
   const _PageOption({
     required this.id,
     required this.label,
-    required this.icon,
+    required this.emoji,
   });
 
   final int id;
   final String label;
-  final IconData icon;
+  final String emoji;
 }
 
-class _DriveControlCard extends StatelessWidget {
-  const _DriveControlCard({
+class _ScreenPickerCard extends StatelessWidget {
+  const _ScreenPickerCard({
+    required this.pages,
+    required this.activePage,
+    required this.onSelect,
+  });
+
+  final List<_PageOption> pages;
+  final int activePage;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return ScSoftCard(
+      title: '换一换屏幕',
+      subtitle: 'Cube 脸上想显示什么？',
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          const spacing = 10.0;
+          const columns = 3;
+          final tileWidth =
+              (constraints.maxWidth - spacing * (columns - 1)) / columns;
+
+          return Wrap(
+            spacing: spacing,
+            runSpacing: spacing,
+            children: [
+              for (final page in pages)
+                SizedBox(
+                  width: tileWidth,
+                  child: _PageTile(
+                    emoji: page.emoji,
+                    label: page.label,
+                    active: activePage == page.id,
+                    onTap: () => onSelect(page.id),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PageTile extends StatelessWidget {
+  const _PageTile({
+    required this.emoji,
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String emoji;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+          decoration: BoxDecoration(
+            gradient: active
+                ? const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AppColors.accent, AppColors.accentDeep],
+                  )
+                : null,
+            color: active ? null : AppColors.surfaceMuted,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: active
+                ? [
+                    BoxShadow(
+                      color: AppColors.accent.withOpacity(0.3),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 22, height: 1.1)),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: active ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MotionCard extends StatelessWidget {
+  const _MotionCard({
     required this.enabled,
     required this.speed,
     required this.onSpeedChanged,
@@ -209,93 +304,128 @@ class _DriveControlCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final percent = speed.round();
 
-    return AppCard(
+    return ScSoftCard(
+      title: '跑多快',
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionLabel(text: '跑多快', accent: true),
-          const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '$percent',
-                style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w800,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final stacked = constraints.maxWidth < 340;
+              final numberRow = Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '$percent',
+                    style: const TextStyle(
+                      fontSize: 44,
+                      fontWeight: FontWeight.w900,
                       height: 0.95,
-                      letterSpacing: -1.5,
+                      letterSpacing: -2,
+                      color: AppColors.textPrimary,
                     ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 4, bottom: 6),
-                child: Text(
-                  '%',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 4, bottom: 6),
+                    child: Text(
+                      '%',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
                         color: AppColors.accent,
-                        fontWeight: FontWeight.w700,
                       ),
-                ),
-              ),
-              const Spacer(),
-              ..._presets.map((preset) {
-                final selected = (speed - preset.value).abs() < 1;
-                return Padding(
-                  padding: const EdgeInsets.only(left: 6),
-                  child: _SpeedPresetChip(
+                    ),
+                  ),
+                ],
+              );
+
+              final presets = Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                alignment: WrapAlignment.end,
+                children: _presets.map((preset) {
+                  final selected = (speed - preset.value).abs() < 1;
+                  return _SpeedPresetChip(
                     label: preset.label,
                     selected: selected,
                     onTap: () => onSpeedPreset(preset.value),
-                  ),
+                  );
+                }).toList(),
+              );
+
+              if (stacked) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    numberRow,
+                    const SizedBox(height: 12),
+                    presets,
+                  ],
                 );
-              }),
-            ],
+              }
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  numberRow,
+                  const Spacer(),
+                  Flexible(child: presets),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 14),
           _SpeedMeter(value: speed),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
               trackHeight: 6,
-              activeTrackColor: AppColors.accent,
-              inactiveTrackColor: AppColors.sliderTrack,
-              thumbColor: AppColors.accent,
-              overlayColor: AppColors.accent.withOpacity(0.12),
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
+              activeTrackColor: AppColors.accent.withOpacity(0.35),
+              inactiveTrackColor: AppColors.textPrimary.withOpacity(0.1),
+              thumbColor: Colors.white,
+              overlayColor: AppColors.accent.withOpacity(0.08),
+              thumbShape: const _CoralThumbShape(),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
             ),
             child: Slider(
               value: speed,
               min: 0,
               max: 100,
-              divisions: 20,
               onChanged: onSpeedChanged,
             ),
           ),
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 18),
+            padding: EdgeInsets.symmetric(vertical: 16),
             child: Divider(height: 1, color: AppColors.divider),
           ),
           Row(
             children: [
-              const SectionLabel(text: '动动身子', accent: true),
+              const Text(
+                '动动身子',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.accent,
+                ),
+              ),
               const Spacer(),
               if (!enabled)
-                Text(
+                const Text(
                   '连接设备后可用',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textMuted,
-                      ),
+                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
             ],
           ),
-          const SizedBox(height: 16),
-          Opacity(
-            opacity: enabled ? 1 : 0.45,
+          const SizedBox(height: 14),
+          AnimatedOpacity(
+            duration: const Duration(milliseconds: 200),
+            opacity: enabled ? 1 : 0.42,
             child: IgnorePointer(
               ignoring: !enabled,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
+                margin: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
                 decoration: AppDecorations.controllerWell,
                 child: Center(
                   child: DpadWidget(
@@ -310,14 +440,15 @@ class _DriveControlCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          Text(
+          const SizedBox(height: 14),
+          const Text(
             '按住方向键就会一直走，松手就停啦',
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textMuted,
-                  height: 1.35,
-                ),
+            style: TextStyle(
+              fontSize: 12,
+              color: AppColors.textMuted,
+              height: 1.45,
+            ),
           ),
         ],
       ),
@@ -342,10 +473,11 @@ class _SpeedPresetChip extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(100),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             color: selected ? AppColors.textPrimary : AppColors.surfaceMuted,
             borderRadius: BorderRadius.circular(100),
@@ -353,9 +485,9 @@ class _SpeedPresetChip extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              color: selected ? Colors.white : AppColors.textSecondary,
+              color: selected ? Colors.white : AppColors.textMuted,
               fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -376,28 +508,19 @@ class _SpeedMeter extends StatelessWidget {
     return Row(
       children: List.generate(20, (index) {
         final active = index < filled;
-        final isPeak = index >= 16 && active;
+        final isPeak = index >= 12 && active;
         return Expanded(
           child: Padding(
             padding: EdgeInsets.only(left: index == 0 ? 0 : 2),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 120),
-              height: isPeak ? 10 : 8,
+              duration: const Duration(milliseconds: 150),
+              curve: Curves.easeOut,
+              height: 10,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(2),
-                gradient: active
-                    ? LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: isPeak
-                            ? [AppColors.accent, AppColors.accentLight]
-                            : [
-                                AppColors.primary.withOpacity(0.85),
-                                AppColors.primary,
-                              ],
-                      )
-                    : null,
-                color: active ? null : AppColors.sliderTrack,
+                borderRadius: BorderRadius.circular(4),
+                color: active
+                    ? (isPeak ? AppColors.lavender : AppColors.accent)
+                    : AppColors.textPrimary.withOpacity(0.08),
               ),
             ),
           ),
@@ -407,145 +530,48 @@ class _SpeedMeter extends StatelessWidget {
   }
 }
 
-class _DisplayPagesCard extends StatelessWidget {
-  const _DisplayPagesCard({
-    required this.pages,
-    required this.activePage,
-    required this.onSelect,
-  });
-
-  final List<_PageOption> pages;
-  final int activePage;
-  final ValueChanged<int> onSelect;
+class _CoralThumbShape extends SliderComponentShape {
+  const _CoralThumbShape();
 
   @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SectionLabel(text: '换一换屏幕', accent: true),
-          const SizedBox(height: 6),
-          Text(
-            'Cube 脸上想显示什么？',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textMuted,
-                  height: 1.35,
-                ),
-          ),
-          const SizedBox(height: 14),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const spacing = 10.0;
-              const columns = 3;
-              final tileWidth =
-                  (constraints.maxWidth - spacing * (columns - 1)) / columns;
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) => const Size(26, 26);
 
-              return Wrap(
-                spacing: spacing,
-                runSpacing: spacing,
-                children: pages.map((page) {
-                  return SizedBox(
-                    width: tileWidth,
-                    child: _PageTile(
-                      icon: page.icon,
-                      label: page.label,
-                      active: activePage == page.id,
-                      onTap: () => onSelect(page.id),
-                    ),
-                  );
-                }).toList(),
-              );
-            },
-          ),
-        ],
-      ),
+  @override
+  void paint(
+    PaintingContext context,
+    Offset center, {
+    required Animation<double> activationAnimation,
+    required Animation<double> enableAnimation,
+    required bool isDiscrete,
+    required TextPainter labelPainter,
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required TextDirection textDirection,
+    required double value,
+    required double textScaleFactor,
+    required Size sizeWithOverflow,
+  }) {
+    final canvas = context.canvas;
+    canvas.drawCircle(
+      center,
+      13,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.fill
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
     );
-  }
-}
-
-class _PageTile extends StatelessWidget {
-  const _PageTile({
-    required this.icon,
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-          decoration: BoxDecoration(
-            gradient: active
-                ? const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [AppColors.accent, AppColors.accentDeep],
-                  )
-                : null,
-            color: active ? null : AppColors.surfaceMuted,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: active
-                ? [
-                    BoxShadow(
-                      color: AppColors.accent.withOpacity(0.3),
-                      blurRadius: 20,
-                      offset: const Offset(0, 6),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 22,
-                color: active ? Colors.white : AppColors.textSecondary,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: active ? Colors.white : AppColors.textPrimary,
-                  fontSize: 12,
-                  fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                ),
-              ),
-              if (active) ...[
-                const SizedBox(height: 6),
-                Container(
-                  width: 4,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.accent.withOpacity(0.6),
-                        blurRadius: 4,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
+    canvas.drawCircle(
+      center,
+      13,
+      Paint()
+        ..color = AppColors.accent
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+    canvas.drawCircle(
+      center + const Offset(0, 2),
+      10,
+      Paint()..color = AppColors.accent.withOpacity(0.12),
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -33,7 +35,7 @@ class DpadWidget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _DpadButton(
-            icon: Icons.keyboard_arrow_up_rounded,
+            rotation: 0,
             label: '前',
             onPressDown: onForwardDown,
             onPressUp: onDirectionUp,
@@ -43,7 +45,7 @@ class DpadWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _DpadButton(
-                icon: Icons.keyboard_arrow_left_rounded,
+                rotation: -math.pi / 2,
                 label: '左',
                 onPressDown: onLeftDown,
                 onPressUp: onDirectionUp,
@@ -52,7 +54,7 @@ class DpadWidget extends StatelessWidget {
               _StopButton(onTap: onStop),
               const SizedBox(width: _gap),
               _DpadButton(
-                icon: Icons.keyboard_arrow_right_rounded,
+                rotation: math.pi / 2,
                 label: '右',
                 onPressDown: onRightDown,
                 onPressUp: onDirectionUp,
@@ -61,7 +63,7 @@ class DpadWidget extends StatelessWidget {
           ),
           const SizedBox(height: _gap),
           _DpadButton(
-            icon: Icons.keyboard_arrow_down_rounded,
+            rotation: math.pi,
             label: '后',
             onPressDown: onBackwardDown,
             onPressUp: onDirectionUp,
@@ -74,13 +76,13 @@ class DpadWidget extends StatelessWidget {
 
 class _DpadButton extends StatelessWidget {
   const _DpadButton({
-    required this.icon,
+    required this.rotation,
     required this.label,
     required this.onPressDown,
     required this.onPressUp,
   });
 
-  final IconData icon;
+  final double rotation;
   final String label;
   final VoidCallback onPressDown;
   final VoidCallback onPressUp;
@@ -109,15 +111,25 @@ class _DpadButton extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: Colors.white, size: 30),
+          Transform.rotate(
+            angle: rotation,
+            child: const Text(
+              '⌃',
+              style: TextStyle(
+                fontSize: 26,
+                height: 1,
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
           const SizedBox(height: 2),
           Text(
             label,
             style: TextStyle(
-              color: Colors.white.withOpacity(0.7),
+              color: Colors.white.withOpacity(0.85),
               fontSize: 10,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -154,7 +166,15 @@ class _StopButton extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.stop_rounded, color: Colors.white, size: 26),
+          const Text(
+            '■',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              height: 1,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
           const SizedBox(height: 2),
           Text(
             '停',

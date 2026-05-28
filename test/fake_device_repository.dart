@@ -14,6 +14,9 @@ class FakeDeviceRepository implements DeviceRepository {
   String? get connectedDeviceName => null;
 
   @override
+  String? get connectedWifiSsid => null;
+
+  @override
   Stream<List<ScannedDevice>> scanDevices({Duration timeout = const Duration(seconds: 8)}) {
     return Stream.value(const []);
   }

@@ -60,7 +60,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       refreshedAt: _refreshedAt,
     );
     final status = _status;
-    final online = snapshot.health == DeviceHealth.ready;
+    final bleOnline = snapshot.isBleOnline;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -83,8 +83,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                   child: ScMascotHero(
                     deviceName: snapshot.deviceName,
                     statusLabel: snapshot.headline,
-                    subtitle: status?.ipAddress,
-                    online: online,
+                    subtitle: status?.heroNetworkLine,
+                    online: bleOnline,
                   ),
                 ),
                 SliverPadding(
@@ -108,6 +108,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                       DataCard(
                         label: 'WiFi',
                         value: status?.wifiLabel ?? '--',
+                        subtitle: status?.wifiSubtitle,
                         icon: Icons.wifi_rounded,
                         iconBackground: AppColors.infoSoft,
                         iconTint: AppColors.info,
@@ -127,12 +128,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       DataCard(
                         label: '状态',
-                        value: online ? '在线' : '离线',
+                        value: bleOnline ? '在线' : '离线',
                         icon: Icons.bolt_rounded,
                         iconBackground: AppColors.successSoft,
                         iconTint: AppColors.mint,
-                        valueColor:
-                            online ? AppColors.success : AppColors.textMuted,
+                        valueColor: bleOnline
+                            ? AppColors.success
+                            : AppColors.textMuted,
                       ),
                     ]),
                   ),
@@ -163,8 +165,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                       ScListRow(
                         label: '健康状态',
-                        value: online ? '棒棒的' : '再看看',
-                        valueColor: online ? AppColors.success : null,
+                        value: _healthListLabel(snapshot),
+                        valueColor: _healthListColor(snapshot),
                         leading: const Text('💚', style: TextStyle(fontSize: 18)),
                         leadingBackground: AppColors.successSoft,
                         showDivider: false,
@@ -181,3 +183,24 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 }
+
+String _healthListLabel(DeviceSnapshot snapshot) {
+  return switch (snapshot.health) {
+    DeviceHealth.ready => '棒棒的',
+    DeviceHealth.syncPending => '同步中',
+    DeviceHealth.connecting => '连接中',
+    DeviceHealth.provisioning => '配网中',
+    DeviceHealth.needsAttention => '留意一下',
+    DeviceHealth.offline => '再看看',
+    DeviceHealth.loading => '读取中',
+  };
+}
+
+Color? _healthListColor(DeviceSnapshot snapshot) {
+  return switch (snapshot.health) {
+    DeviceHealth.ready || DeviceHealth.syncPending => AppColors.success,
+    DeviceHealth.connecting || DeviceHealth.provisioning => AppColors.warning,
+    _ => null,
+  };
+}
+

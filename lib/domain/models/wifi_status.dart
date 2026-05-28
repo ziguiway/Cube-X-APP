@@ -4,10 +4,12 @@ class WifiStatus {
   const WifiStatus({
     required this.phase,
     this.ipAddress,
+    this.ssid,
   });
 
   final WifiPhase phase;
   final String? ipAddress;
+  final String? ssid;
 
   bool get connected => phase == WifiPhase.connected;
 
@@ -31,10 +33,21 @@ class WifiStatus {
     return const WifiStatus(phase: WifiPhase.disconnected);
   }
 
+  /// Phase-only label (no SSID/IP — use [displayTitle] for UI).
   String get label => switch (phase) {
         WifiPhase.disconnected => '未连接',
         WifiPhase.connecting => '连接中',
-        WifiPhase.connected => ipAddress != null ? '已连接 $ipAddress' : '已连接',
+        WifiPhase.connected => '已连接',
         WifiPhase.failed => '连接失败',
       };
+
+  String get displayTitle => switch (phase) {
+        WifiPhase.disconnected => '未连接',
+        WifiPhase.connecting => '连接中',
+        WifiPhase.connected => ssid ?? '已连接',
+        WifiPhase.failed => '连接失败',
+      };
+
+  String? get displaySubtitle =>
+      phase == WifiPhase.connected && ipAddress != null ? ipAddress : null;
 }

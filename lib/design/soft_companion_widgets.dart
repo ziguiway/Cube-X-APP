@@ -402,6 +402,56 @@ class ScConnectProgress extends StatelessWidget {
   }
 }
 
+/// Rounded white panel used on remote / expression screens.
+class ScSoftCard extends StatelessWidget {
+  const ScSoftCard({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.child,
+    this.padding = const EdgeInsets.fromLTRB(18, 18, 18, 18),
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: AppDecorations.card(elevated: true, radius: 28),
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+              color: AppColors.accent,
+            ),
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle!,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textMuted,
+                height: 1.4,
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
 class ScPageHeader extends StatelessWidget {
   const ScPageHeader({
     super.key,
