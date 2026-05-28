@@ -20,35 +20,38 @@ class DpadWidget extends StatelessWidget {
   final VoidCallback onRight;
   final VoidCallback onStop;
 
+  static const _gap = 6.0;
+  static const _buttonSize = 48.0;
+
   @override
   Widget build(BuildContext context) {
-    // Cross layout:
-    //       [Up]
-    // [Left][Stop][Right]
-    //       [Down]
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         _DpadButton(
-          icon: Icons.keyboard_arrow_up,
+          icon: Icons.keyboard_arrow_up_rounded,
           onTap: onForward,
         ),
+        const SizedBox(height: _gap),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             _DpadButton(
-              icon: Icons.keyboard_arrow_left,
+              icon: Icons.keyboard_arrow_left_rounded,
               onTap: onLeft,
             ),
+            const SizedBox(width: _gap),
             _StopButton(onTap: onStop),
+            const SizedBox(width: _gap),
             _DpadButton(
-              icon: Icons.keyboard_arrow_right,
+              icon: Icons.keyboard_arrow_right_rounded,
               onTap: onRight,
             ),
           ],
         ),
+        const SizedBox(height: _gap),
         _DpadButton(
-          icon: Icons.keyboard_arrow_down,
+          icon: Icons.keyboard_arrow_down_rounded,
           onTap: onBackward,
         ),
       ],
@@ -64,20 +67,17 @@ class _DpadButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(4),
-      child: SizedBox(
-        width: 56,
-        height: 56,
-        child: Material(
-          color: AppColors.primary,
+    return SizedBox(
+      width: DpadWidget._buttonSize,
+      height: DpadWidget._buttonSize,
+      child: Material(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: onTap,
-            child: Center(
-              child: Icon(icon, color: Colors.white, size: 28),
-            ),
+          onTap: onTap,
+          child: Center(
+            child: Icon(icon, color: Colors.white, size: 26),
           ),
         ),
       ),
@@ -92,25 +92,22 @@ class _StopButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(4),
-      child: SizedBox(
-        width: 56,
-        height: 56,
-        child: Material(
-          color: AppColors.accent,
+    return SizedBox(
+      width: DpadWidget._buttonSize,
+      height: DpadWidget._buttonSize,
+      child: Material(
+        color: AppColors.accent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: onTap,
-            child: const Center(
-              child: Text(
-                '停',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
+          onTap: onTap,
+          child: const Center(
+            child: Text(
+              '停',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

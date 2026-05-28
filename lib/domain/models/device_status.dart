@@ -9,8 +9,18 @@ class DeviceStatus {
     required this.pageId,
     required this.stateId,
     this.configSubState,
+    this.isPlaceholder = false,
   });
 
+  static const placeholder = DeviceStatus(
+    bleConnected: true,
+    wifiPhase: WifiPhase.disconnected,
+    pageId: -1,
+    stateId: 0,
+    isPlaceholder: true,
+  );
+
+  final bool isPlaceholder;
   final bool bleConnected;
   final WifiPhase wifiPhase;
   final String? ipAddress;
@@ -61,10 +71,12 @@ class DeviceStatus {
 
   String get wifiLabel => wifiStatus.label;
 
-  String get pageLabel =>
-      pageId < 0 ? '非内容页' : (_pageLabels[pageId] ?? '页 $pageId');
+  String get pageLabel => isPlaceholder
+      ? '设备状态接口待固件实现'
+      : (pageId < 0 ? '非内容页' : (_pageLabels[pageId] ?? '页 $pageId'));
 
-  String get stateLabel => _stateLabels[stateId] ?? '状态 $stateId';
+  String get stateLabel =>
+      isPlaceholder ? '—' : (_stateLabels[stateId] ?? '状态 $stateId');
 
   String? get configSubLabel => switch (configSubState) {
         0 => '等待 WiFi 凭据',
@@ -73,7 +85,13 @@ class DeviceStatus {
         _ => null,
       };
 
-  static const _pageLabels = {0: '时钟', 1: '加密货币', 2: '天气', 3: '行情'};
+  static const _pageLabels = {
+    0: '时钟',
+    1: '加密货币',
+    2: '天气',
+    3: '行情',
+    4: '表情',
+  };
   static const _stateLabels = {
     1: '启动',
     8: '等待蓝牙',

@@ -3,12 +3,27 @@ import 'package:flutter/material.dart';
 import '../../core/ble/ble_constants.dart';
 import '../../design/colors.dart';
 
-/// Simplified eye visualization that reflects the current mood.
-/// Uses two circles for eyes inside a rounded rectangle container.
 class EyePreview extends StatelessWidget {
-  const EyePreview({super.key, required this.mood});
+  const EyePreview({
+    super.key,
+    required this.mood,
+    this.eyePosition = EyePositions.dflt,
+  });
 
   final String mood;
+  final String eyePosition;
+
+  Offset get _gazeOffset => switch (eyePosition) {
+        EyePositions.n => const Offset(0, -8),
+        EyePositions.ne => const Offset(8, -8),
+        EyePositions.e => const Offset(8, 0),
+        EyePositions.se => const Offset(8, 8),
+        EyePositions.s => const Offset(0, 8),
+        EyePositions.sw => const Offset(-8, 8),
+        EyePositions.w => const Offset(-8, 0),
+        EyePositions.nw => const Offset(-8, -8),
+        _ => Offset.zero,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -32,18 +47,26 @@ class EyePreview extends StatelessWidget {
   }
 
   Widget _buildEye({required bool isLeft}) {
+    final pupil = Transform.translate(
+      offset: _gazeOffset,
+      child: _eyeCircle(8),
+    );
+
     switch (mood) {
       case ExpressionMoods.happy:
-        // Upward arcs / happy eyes — smaller circles positioned higher
         return Transform.translate(
           offset: const Offset(0, -6),
-          child: _eyeCircle(18),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [_eyeCircle(18), pupil],
+          ),
         );
       case ExpressionMoods.tired:
-        // Half-closed eyes — smaller circles
-        return _eyeCircle(10);
+        return Stack(
+          alignment: Alignment.center,
+          children: [_eyeCircle(10), pupil],
+        );
       case ExpressionMoods.angry:
-        // Angry eyes — angled eyebrows effect via row
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -59,12 +82,17 @@ class EyePreview extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            _eyeCircle(16),
+            Stack(
+              alignment: Alignment.center,
+              children: [_eyeCircle(16), pupil],
+            ),
           ],
         );
       default:
-        // Default — two equal circles
-        return _eyeCircle(16);
+        return Stack(
+          alignment: Alignment.center,
+          children: [_eyeCircle(16), pupil],
+        );
     }
   }
 

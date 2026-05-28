@@ -1,3 +1,4 @@
+import 'package:cube_x_app/domain/models/wifi_ap.dart';
 import 'package:cube_x_app/features/connection/wifi_step_page.dart';
 import 'package:cube_x_app/providers.dart';
 import 'package:flutter/material.dart';
@@ -5,6 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fake_device_repository.dart';
+
+class _WifiListFakeRepository extends FakeDeviceRepository {
+  @override
+  Future<List<WifiAp>> scanWifi() async => [
+        const WifiAp(ssid: 'TestNet', rssi: -50),
+      ];
+}
 
 void main() {
   Widget wrapWithProviders(Widget child) {
@@ -40,28 +48,31 @@ void main() {
     expect(find.byType(Scaffold), findsOneWidget);
   });
 
-  testWidgets('WifiStepPage shows manual SSID input field', (tester) async {
+  testWidgets('WifiStepPage shows other network section', (tester) async {
     await tester.pumpWidget(
       wrapWithProviders(const WifiStepPage()),
     );
     await tester.pumpAndSettle();
-    expect(find.text('手动输入 SSID'), findsOneWidget);
+    expect(find.text('其他网络'), findsOneWidget);
   });
 
-  testWidgets('WifiStepPage shows password input field', (tester) async {
+  testWidgets('WifiStepPage expands network on tap', (tester) async {
     await tester.pumpWidget(
-      wrapWithProviders(const WifiStepPage()),
+      ProviderScope(
+        overrides: [
+          deviceRepositoryProvider.overrideWithValue(_WifiListFakeRepository()),
+        ],
+        child: const MaterialApp(home: WifiStepPage()),
+      ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('WiFi 密码'), findsOneWidget);
-  });
+    expect(find.text('TestNet'), findsOneWidget);
 
-  testWidgets('WifiStepPage shows provision button', (tester) async {
-    await tester.pumpWidget(
-      wrapWithProviders(const WifiStepPage()),
-    );
+    await tester.tap(find.text('TestNet'));
     await tester.pumpAndSettle();
-    expect(find.text('开始配网'), findsOneWidget);
+
+    expect(find.text('连接'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
   });
 
   testWidgets('WifiStepPage shows rescan button', (tester) async {

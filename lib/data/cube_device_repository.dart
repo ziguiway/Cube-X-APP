@@ -4,6 +4,7 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
 import '../core/ble/ble_client.dart';
 import '../core/ble/ble_command.dart';
+import '../core/ble/ble_constants.dart';
 import '../domain/models/ble_response.dart';
 import '../domain/models/carousel_config.dart';
 import '../domain/models/scanned_device.dart';
@@ -82,9 +83,10 @@ class CubeDeviceRepository implements DeviceRepository {
 
   @override
   Future<List<WifiAp>> scanWifi() async {
-    final res = await _ble.sendCommand(
+    final res = await _ble.sendCommandSequence(
       BleCommand.scanWifi(),
-      accept: acceptDataOrFail,
+      acceptFirst: acceptScanWifiFirst,
+      acceptNext: acceptDataOrFail,
     );
     return BleCommand.parseScanResult(res);
   }
@@ -119,7 +121,19 @@ class CubeDeviceRepository implements DeviceRepository {
       accept: acceptDataOrFail,
     );
     if (res is BleFail) return null;
+    if (res is BleData && res.payload == 'status_placeholder') {
+      return DeviceStatus.placeholder;
+    }
     return BleCommand.parseDeviceStatus(res);
+  }
+
+  @override
+  Stream<WifiStatus> watchWifiStatus() {
+    return _ble.parsedResponses
+        .where((r) => r is BleData)
+        .map((r) => BleCommand.parseWifiStatus(r))
+        .where((s) => s != null)
+        .map((s) => s!);
   }
 
   @override
@@ -139,7 +153,10 @@ class CubeDeviceRepository implements DeviceRepository {
   }
 
   @override
-  Future<BleResponse> stopMotor() => sendMotorCommand('STOP', 0);
+  Future<BleResponse> stopMotor() => _ble.sendCommand(
+        MotorDirections.stop,
+        accept: acceptOkOrFail,
+      );
 
   @override
   Future<BleResponse> setExpression(String mood) async {

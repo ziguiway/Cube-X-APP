@@ -31,5 +31,8 @@ BleResponse parseBleResponse(String raw) {
   if (trimmed.startsWith('DATA:')) {
     return BleData(trimmed.substring(5));
   }
+  if (trimmed.isEmpty) {
+    return const BleFail('empty response');
+  }
   return BleFail('unknown response: $trimmed');
 }

@@ -18,7 +18,7 @@ class WifiStatus {
     if (payload == 'connecting') {
       return const WifiStatus(phase: WifiPhase.connecting);
     }
-    if (payload == 'failed') {
+    if (payload == 'failed' || payload == 'connect_failed') {
       return const WifiStatus(phase: WifiPhase.failed);
     }
     if (payload.startsWith('connected,')) {

@@ -8,6 +8,7 @@ import '../../design/colors.dart';
 import '../../design/components.dart';
 import '../../domain/models/scanned_device.dart';
 import '../../providers.dart';
+import 'wifi_step_page.dart';
 
 class ScanStepPage extends ConsumerStatefulWidget {
   const ScanStepPage({super.key});
@@ -93,9 +94,7 @@ class _ScanStepPageState extends ConsumerState<ScanStepPage> {
       Navigator.of(context).pop();
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => const Scaffold(
-            body: Center(child: Text('WifiStepPage')),
-          ),
+          builder: (_) => const WifiStepPage(),
         ),
       );
     } catch (e) {

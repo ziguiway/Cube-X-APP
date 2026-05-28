@@ -39,6 +39,9 @@ class FakeDeviceRepository implements DeviceRepository {
       const WifiStatus(phase: WifiPhase.disconnected);
 
   @override
+  Stream<WifiStatus> watchWifiStatus() => const Stream.empty();
+
+  @override
   Future<DeviceStatus?> getDeviceStatus() async => null;
 
   @override

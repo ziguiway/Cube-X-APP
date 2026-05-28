@@ -1,6 +1,8 @@
+import 'package:cube_x_app/core/ble/ble_client.dart';
 import 'package:cube_x_app/core/ble/ble_command.dart';
 import 'package:cube_x_app/domain/models/ble_response.dart';
 import 'package:cube_x_app/domain/models/carousel_config.dart';
+import 'package:cube_x_app/domain/models/device_status.dart';
 import 'package:cube_x_app/domain/models/wifi_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -101,5 +103,33 @@ void main() {
     expect(c, isNotNull);
     expect(c!.mode, CarouselMode.fixed);
     expect(c.fixedPageId, 2);
+  });
+
+  test('parse OK scanning is not final wifi data', () {
+    final r = BleCommand.parseResponse('OK:scanning');
+    expect(r, isA<BleOk>());
+    expect(acceptDataOrFail(r), isFalse);
+  });
+
+  test('parse connect_failed', () {
+    final r = BleCommand.parseResponse('DATA:connect_failed');
+    final s = BleCommand.parseWifiStatus(r);
+    expect(s!.phase, WifiPhase.failed);
+  });
+
+  test('parse empty scan data', () {
+    final r = BleCommand.parseResponse('DATA:');
+    final list = BleCommand.parseScanResult(r);
+    expect(list, isEmpty);
+  });
+
+  test('unknown response is fail', () {
+    final r = BleCommand.parseResponse('GARBAGE');
+    expect(r, isA<BleFail>());
+  });
+
+  test('device status placeholder', () {
+    expect(DeviceStatus.placeholder.isPlaceholder, isTrue);
+    expect(DeviceStatus.placeholder.pageLabel, contains('固件'));
   });
 }

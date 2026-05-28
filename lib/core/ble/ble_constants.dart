@@ -18,9 +18,14 @@ class PageIds {
 }
 
 class BleTimeouts {
-  static const Duration command = Duration(seconds: 3);
+  static const Duration immediate = Duration(seconds: 3);
+  static const Duration wifiScanFirst = Duration(seconds: 5);
+  static const Duration wifiScanNext = Duration(seconds: 15);
   static const Duration wifiConnectPoll = Duration(seconds: 2);
   static const Duration wifiConnectMax = Duration(seconds: 20);
+
+  @Deprecated('Use BleTimeouts.immediate')
+  static const Duration command = immediate;
 }
 
 class MotorDirections {
@@ -45,7 +50,16 @@ class ExpressionAnims {
 }
 
 class EyePositions {
-  static const left = 'e';
-  static const right = 'w';
+  static const n = 'n';
+  static const ne = 'ne';
+  static const e = 'e';
+  static const se = 'se';
+  static const s = 's';
+  static const sw = 'sw';
+  static const w = 'w';
+  static const nw = 'nw';
   static const dflt = 'default';
+
+  static const left = e;
+  static const right = w;
 }

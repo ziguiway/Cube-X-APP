@@ -13,6 +13,8 @@ bool acceptOkOrFail(BleResponse response) =>
 bool acceptDataOrFail(BleResponse response) =>
     response is BleData || response is BleFail;
 
+bool acceptScanWifiFirst(BleResponse response) => acceptOkOrFail(response);
+
 class BleClient {
   BluetoothDevice? _device;
   BluetoothCharacteristic? _characteristic;
@@ -25,6 +27,9 @@ class BleClient {
   bool get isConnected => _device != null && _characteristic != null;
 
   Stream<String> get responses => _responseController.stream;
+
+  Stream<BleResponse> get parsedResponses =>
+      responses.map(BleCommand.parseResponse);
 
   static bool matchesCubeX(ScanResult result) {
     final name = result.device.platformName;
@@ -81,8 +86,27 @@ class BleClient {
   Future<BleResponse> sendCommand(
     String command, {
     bool Function(BleResponse response)? accept,
+    Duration timeout = BleTimeouts.immediate,
   }) {
-    final run = _sendCommandOnce(command, accept: accept);
+    final run = _sendCommandOnce(command, accept: accept, timeout: timeout);
+    _commandChain = _commandChain.then((_) => run);
+    return run;
+  }
+
+  Future<BleResponse> sendCommandSequence(
+    String command, {
+    required bool Function(BleResponse response) acceptFirst,
+    required bool Function(BleResponse response) acceptNext,
+    Duration firstTimeout = BleTimeouts.wifiScanFirst,
+    Duration nextTimeout = BleTimeouts.wifiScanNext,
+  }) {
+    final run = _sendCommandSequenceOnce(
+      command,
+      acceptFirst: acceptFirst,
+      acceptNext: acceptNext,
+      firstTimeout: firstTimeout,
+      nextTimeout: nextTimeout,
+    );
     _commandChain = _commandChain.then((_) => run);
     return run;
   }
@@ -93,9 +117,25 @@ class BleClient {
     await sub.cancel();
   }
 
+  StreamSubscription<String> _listenForAccept(
+    Completer<BleResponse> completer,
+    bool Function(BleResponse response) accept,
+  ) {
+    return responses.listen((raw) {
+      final parsed = BleCommand.parseResponse(raw);
+      if (!accept(parsed)) {
+        return;
+      }
+      if (!completer.isCompleted) {
+        completer.complete(parsed);
+      }
+    });
+  }
+
   Future<BleResponse> _sendCommandOnce(
     String command, {
     bool Function(BleResponse response)? accept,
+    Duration timeout = BleTimeouts.immediate,
   }) async {
     final char = _characteristic;
     if (char == null) {
@@ -107,25 +147,76 @@ class BleClient {
     await _drainStaleNotifications();
 
     final completer = Completer<BleResponse>();
-    late StreamSubscription<String> sub;
-    sub = responses.listen((raw) {
-      final parsed = BleCommand.parseResponse(raw);
-      if (!matches(parsed)) {
-        return;
-      }
-      if (!completer.isCompleted) {
-        completer.complete(parsed);
-        unawaited(sub.cancel());
-      }
-    });
+    final sub = _listenForAccept(completer, matches);
 
     await char.write(utf8.encode(command), withoutResponse: false);
 
     try {
-      return await completer.future.timeout(BleTimeouts.command);
+      return await completer.future.timeout(timeout);
     } on TimeoutException {
       await sub.cancel();
       return const BleFail('timeout');
+    } finally {
+      if (!completer.isCompleted) {
+        await sub.cancel();
+      } else {
+        await sub.cancel();
+      }
+    }
+  }
+
+  Future<BleResponse> _sendCommandSequenceOnce(
+    String command, {
+    required bool Function(BleResponse response) acceptFirst,
+    required bool Function(BleResponse response) acceptNext,
+    required Duration firstTimeout,
+    required Duration nextTimeout,
+  }) async {
+    final char = _characteristic;
+    if (char == null) {
+      throw StateError('未连接设备');
+    }
+
+    await _drainStaleNotifications();
+
+    final firstCompleter = Completer<BleResponse>();
+    final sub = _listenForAccept(firstCompleter, (r) {
+      if (acceptFirst(r) || acceptNext(r)) return true;
+      return false;
+    });
+
+    await char.write(utf8.encode(command), withoutResponse: false);
+
+    BleResponse first;
+    try {
+      first = await firstCompleter.future.timeout(firstTimeout);
+    } on TimeoutException {
+      await sub.cancel();
+      return const BleFail('timeout');
+    }
+    await sub.cancel();
+
+    if (first is BleFail) {
+      return first;
+    }
+    if (acceptNext(first)) {
+      return first;
+    }
+
+    final secondCompleter = Completer<BleResponse>();
+    final secondSub = _listenForAccept(secondCompleter, acceptNext);
+
+    try {
+      return await secondCompleter.future.timeout(nextTimeout);
+    } on TimeoutException {
+      await secondSub.cancel();
+      return const BleFail('timeout');
+    } finally {
+      if (!secondCompleter.isCompleted) {
+        await secondSub.cancel();
+      } else {
+        await secondSub.cancel();
+      }
     }
   }
 }

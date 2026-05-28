@@ -10,4 +10,6 @@ class AppColors {
   static const textSecondary = Color(0xFF666666);
   static const textMuted = Color(0xFF999999);
   static const divider = Color(0xFFEEEEEE);
+  static const surfaceMuted = Color(0xFFF0F0F0);
+  static const sliderTrack = Color(0xFFF5F5F5);
 }

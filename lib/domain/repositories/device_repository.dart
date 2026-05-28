@@ -16,6 +16,7 @@ abstract class DeviceRepository {
   Future<List<WifiAp>> scanWifi();
   Future<BleResponse> provisionWifi(String ssid, String password);
   Future<WifiStatus> getWifiStatus();
+  Stream<WifiStatus> watchWifiStatus();
   Future<DeviceStatus?> getDeviceStatus();
   Future<BleResponse> switchPage(int pageId);
 

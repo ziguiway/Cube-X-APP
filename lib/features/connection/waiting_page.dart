@@ -21,46 +21,59 @@ class _WaitingPageState extends ConsumerState<WaitingPage> {
   String? _statusText;
   bool _failed = false;
   Timer? _pollTimer;
+  StreamSubscription<WifiStatus>? _notifySub;
   static const _pollInterval = Duration(seconds: 2);
 
   @override
   void initState() {
     super.initState();
-    _pollTimer = Timer.periodic(_pollInterval, (_) => _pollOnce());
-    _pollOnce();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _notifySub = ref.read(deviceRepositoryProvider).watchWifiStatus().listen(
+        _onWifiStatus,
+        onError: (_) {},
+      );
+      _pollTimer = Timer.periodic(_pollInterval, (_) => _pollOnce());
+      _pollOnce();
+    });
   }
 
   @override
   void dispose() {
     _pollTimer?.cancel();
+    _notifySub?.cancel();
     super.dispose();
+  }
+
+  void _onWifiStatus(WifiStatus status) {
+    if (!mounted) return;
+    setState(() => _statusText = status.label);
+
+    if (status.phase == WifiPhase.failed) {
+      setState(() {
+        _failed = true;
+        _statusText = '设备报告 WiFi 连接失败';
+      });
+      _pollTimer?.cancel();
+      return;
+    }
+
+    if (status.connected) {
+      _pollTimer?.cancel();
+      unawaited(_goHome());
+    }
+  }
+
+  Future<void> _goHome() async {
+    await Future.delayed(const Duration(milliseconds: 400));
+    if (!mounted) return;
+    context.go('/');
   }
 
   Future<void> _pollOnce() async {
     final repo = ref.read(deviceRepositoryProvider);
     try {
       final status = await repo.getWifiStatus();
-      if (!mounted) return;
-      setState(() {
-        _statusText = status.label;
-      });
-
-      if (status.phase == WifiPhase.failed) {
-        setState(() {
-          _failed = true;
-          _statusText = '设备报告 WiFi 连接失败';
-        });
-        _pollTimer?.cancel();
-        return;
-      }
-
-      if (status.connected) {
-        _pollTimer?.cancel();
-        await Future.delayed(const Duration(milliseconds: 400));
-        if (!mounted) return;
-        context.go('/');
-        return;
-      }
+      _onWifiStatus(status);
     } catch (e) {
       if (mounted) setState(() => _statusText = '查询状态: $e');
     }

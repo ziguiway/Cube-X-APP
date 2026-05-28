@@ -93,18 +93,29 @@ class StatusDot extends StatelessWidget {
 }
 
 class SectionLabel extends StatelessWidget {
-  const SectionLabel({super.key, required this.text});
+  const SectionLabel({
+    super.key,
+    required this.text,
+    this.centered = false,
+  });
 
   final String text;
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    final label = Text(
       text.toUpperCase(),
+      textAlign: centered ? TextAlign.center : TextAlign.start,
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
             color: AppColors.textMuted,
             letterSpacing: 1.0,
           ),
     );
+
+    if (centered) {
+      return Align(alignment: Alignment.center, child: label);
+    }
+    return label;
   }
 }

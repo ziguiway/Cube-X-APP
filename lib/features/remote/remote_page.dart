@@ -15,7 +15,7 @@ class RemotePage extends ConsumerStatefulWidget {
 }
 
 class _RemotePageState extends ConsumerState<RemotePage> {
-  double _speed = 50;
+  double _speed = 60;
   int _activePage = 0;
 
   static const _pageLabels = [
@@ -47,102 +47,110 @@ class _RemotePageState extends ConsumerState<RemotePage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SectionLabel(text: '电机控制'),
-              const SizedBox(height: 12),
-              AppCard(
-                child: Column(
-                  children: [
-                    Center(
-                      child: DpadWidget(
-                        onForward: () =>
-                            _sendMotorCommand(MotorDirections.forward),
-                        onBackward: () =>
-                            _sendMotorCommand(MotorDirections.backward),
-                        onLeft: () =>
-                            _sendMotorCommand(MotorDirections.left),
-                        onRight: () =>
-                            _sendMotorCommand(MotorDirections.right),
-                        onStop: _stopMotor,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        const Text(
-                          '速度',
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 14,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Slider(
-                            value: _speed,
-                            min: 0,
-                            max: 100,
-                            divisions: 10,
-                            activeColor: AppColors.accent,
-                            onChanged: (v) => setState(() => _speed = v),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${_speed.round()}',
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+          child: AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SectionLabel(text: '电机控制', centered: true),
+                const SizedBox(height: 14),
+                Center(
+                  child: DpadWidget(
+                    onForward: () =>
+                        _sendMotorCommand(MotorDirections.forward),
+                    onBackward: () =>
+                        _sendMotorCommand(MotorDirections.backward),
+                    onLeft: () => _sendMotorCommand(MotorDirections.left),
+                    onRight: () => _sendMotorCommand(MotorDirections.right),
+                    onStop: _stopMotor,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              Divider(color: AppColors.divider),
-              const SizedBox(height: 24),
-              const SectionLabel(text: '页面切换'),
-              const SizedBox(height: 12),
-              AppCard(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                const SizedBox(height: 16),
+                const SectionLabel(text: '速度', centered: true),
+                const SizedBox(height: 8),
+                SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 8,
+                    activeTrackColor: AppColors.accent,
+                    inactiveTrackColor: AppColors.sliderTrack,
+                    thumbColor: AppColors.accent,
+                    overlayColor: AppColors.accent.withOpacity(0.12),
+                    thumbShape:
+                        const RoundSliderThumbShape(enabledThumbRadius: 8),
+                    overlayShape:
+                        const RoundSliderOverlayShape(overlayRadius: 16),
+                  ),
+                  child: Slider(
+                    value: _speed,
+                    min: 0,
+                    max: 100,
+                    divisions: 10,
+                    onChanged: (v) => setState(() => _speed = v),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Divider(height: 1, color: AppColors.divider),
+                const SizedBox(height: 12),
+                const SectionLabel(text: '页面切换', centered: true),
+                const SizedBox(height: 8),
+                Row(
                   children: List.generate(_pageLabels.length, (index) {
                     final isActive = _activePage == index;
-                    return SizedBox(
-                      width: 64,
-                      height: 40,
-                      child: Material(
-                        color: isActive
-                            ? AppColors.accent
-                            : AppColors.primary,
-                        borderRadius: BorderRadius.circular(8),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(8),
+                    return Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          left: index == 0 ? 0 : 2,
+                          right: index == _pageLabels.length - 1 ? 0 : 2,
+                        ),
+                        child: _PageChip(
+                          label: _pageLabels[index],
+                          active: isActive,
                           onTap: () => _switchPage(index),
-                          child: Center(
-                            child: Text(
-                              _pageLabels[index],
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
                         ),
                       ),
                     );
                   }),
                 ),
-              ),
-            ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PageChip extends StatelessWidget {
+  const _PageChip({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: active ? AppColors.primary : AppColors.surfaceMuted,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: active ? Colors.white : AppColors.textSecondary,
+              fontSize: 11,
+              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+            ),
           ),
         ),
       ),

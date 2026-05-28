@@ -21,14 +21,19 @@ class _WifiStepPageState extends ConsumerState<WifiStepPage> {
   final _passwordController = TextEditingController();
   final _manualSsidController = TextEditingController();
   List<WifiAp> _aps = [];
-  WifiAp? _selected;
+  WifiAp? _expandedAp;
+  bool _manualExpanded = false;
   bool _loading = true;
   bool _provisioning = false;
+  bool _obscurePassword = true;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    _manualSsidController.addListener(() {
+      if (_manualExpanded && mounted) setState(() {});
+    });
     _loadScan();
   }
 
@@ -43,6 +48,9 @@ class _WifiStepPageState extends ConsumerState<WifiStepPage> {
     setState(() {
       _loading = true;
       _error = null;
+      _expandedAp = null;
+      _manualExpanded = false;
+      _passwordController.clear();
     });
     try {
       final repo = ref.read(deviceRepositoryProvider);
@@ -51,7 +59,6 @@ class _WifiStepPageState extends ConsumerState<WifiStepPage> {
       setState(() {
         _aps = list;
         _loading = false;
-        if (list.isNotEmpty) _selected = list.first;
       });
     } catch (e) {
       if (!mounted) return;
@@ -62,13 +69,31 @@ class _WifiStepPageState extends ConsumerState<WifiStepPage> {
     }
   }
 
-  String get _ssid =>
-      _manualSsidController.text.trim().isNotEmpty
-          ? _manualSsidController.text.trim()
-          : (_selected?.ssid ?? '');
+  void _toggleAp(WifiAp ap) {
+    setState(() {
+      if (_expandedAp?.ssid == ap.ssid) {
+        _expandedAp = null;
+      } else {
+        _expandedAp = ap;
+        _manualExpanded = false;
+        _passwordController.clear();
+      }
+      _error = null;
+    });
+  }
 
-  Future<void> _provision() async {
-    final ssid = _ssid;
+  void _toggleManual() {
+    setState(() {
+      _manualExpanded = !_manualExpanded;
+      if (_manualExpanded) {
+        _expandedAp = null;
+        _passwordController.clear();
+      }
+      _error = null;
+    });
+  }
+
+  Future<void> _provision(String ssid) async {
     final pass = _passwordController.text;
     if (ssid.isEmpty) {
       setState(() => _error = '请选择或输入 WiFi');
@@ -203,14 +228,7 @@ class _WifiStepPageState extends ConsumerState<WifiStepPage> {
             ),
           _buildWifiList(),
           const SizedBox(height: 16),
-          _buildManualSsidField(),
-          const SizedBox(height: 12),
-          _buildPasswordField(),
-          const SizedBox(height: 24),
-          AppButton(
-            label: '开始配网',
-            onPressed: _provisioning ? null : _provision,
-          ),
+          _buildManualNetworkTile(),
           const SizedBox(height: 12),
           Center(
             child: TextButton(
@@ -231,15 +249,24 @@ class _WifiStepPageState extends ConsumerState<WifiStepPage> {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: CircularProgressIndicator(),
+          child: Column(
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 12),
+              Text(
+                '设备扫描 WiFi 中（约 3–10 秒）…',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+            ],
+          ),
         ),
       );
     }
     if (_aps.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Text(
-          '未扫描到 WiFi，可手动输入 SSID',
+          '未扫描到 WiFi，可使用下方「其他网络」手动输入',
           style: TextStyle(color: AppColors.textSecondary),
         ),
       );
@@ -255,145 +282,218 @@ class _WifiStepPageState extends ConsumerState<WifiStepPage> {
               ),
         ),
         const SizedBox(height: 8),
-        ..._aps.map((ap) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: AppCard(
-                child: InkWell(
-                  onTap: () => setState(() => _selected = ap),
-                  borderRadius: BorderRadius.circular(16),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(10),
+        ..._aps.map(_buildApTile),
+      ],
+    );
+  }
+
+  Widget _buildApTile(WifiAp ap) {
+    final expanded = _expandedAp?.ssid == ap.ssid;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: AppCard(
+        child: Column(
+          children: [
+            InkWell(
+              onTap: () => _toggleAp(ap),
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      _wifiSignalIcon(ap.rssi),
+                      color: expanded ? AppColors.accent : AppColors.primary,
+                      size: 22,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            ap.ssid,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyLarge
+                                ?.copyWith(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w500,
+                                ),
                           ),
-                          child: Icon(
-                            _selected == ap ? Icons.check_circle : Icons.wifi,
-                            color: _selected == ap
-                                ? AppColors.accent
-                                : AppColors.primary,
-                            size: 20,
+                          const SizedBox(height: 2),
+                          Text(
+                            '${ap.rssi} dBm',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(color: AppColors.textMuted),
                           ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      expanded
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeInOut,
+              alignment: Alignment.topCenter,
+              child: expanded
+                  ? _buildConnectPanel(ap.ssid)
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildManualNetworkTile() {
+    final manualSsid = _manualSsidController.text.trim();
+    return AppCard(
+      child: Column(
+        children: [
+          InkWell(
+            onTap: _toggleManual,
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Row(
+                children: [
+                  const Icon(Icons.add, color: AppColors.primary, size: 22),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      '其他网络',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                    ),
+                  ),
+                  Text(
+                    '隐藏网络',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.textMuted,
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                ap.ssid,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyLarge
-                                    ?.copyWith(
-                                      color: AppColors.textPrimary,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${ap.rssi} dBm',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      color: AppColors.textMuted,
-                                    ),
-                              ),
-                            ],
-                          ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    _manualExpanded
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                    color: AppColors.textMuted,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOut,
+            alignment: Alignment.topCenter,
+            child: _manualExpanded
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextField(
+                          controller: _manualSsidController,
+                          decoration: _inputDecoration('网络名称 (SSID)'),
+                        ),
+                        const SizedBox(height: 12),
+                        _buildConnectPanel(
+                          manualSsid,
+                          connectEnabled: manualSsid.isNotEmpty,
                         ),
                       ],
                     ),
-                  ),
-                ),
-              ),
-            )),
-      ],
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildManualSsidField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '手动输入 SSID',
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: AppColors.textMuted,
-                letterSpacing: 1.0,
-              ),
-        ),
-        const SizedBox(height: 8),
-        TextField(
-          controller: _manualSsidController,
-          decoration: InputDecoration(
-            hintText: '隐藏网络可在此填写',
-            hintStyle: TextStyle(color: AppColors.textMuted),
-            filled: true,
-            fillColor: AppColors.cardBackground,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.divider),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.divider),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.accent),
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+  Widget _buildConnectPanel(String ssid, {bool? connectEnabled}) {
+    final canConnect = connectEnabled ?? ssid.isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Divider(height: 1, color: AppColors.divider),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _passwordController,
+            obscureText: _obscurePassword,
+            autofocus: true,
+            decoration: _passwordDecoration(),
+            onSubmitted: canConnect && !_provisioning
+                ? (_) => _provision(ssid)
+                : null,
           ),
-        ),
-      ],
+          const SizedBox(height: 12),
+          AppButton(
+            label: _provisioning ? '连接中…' : '连接',
+            onPressed:
+                canConnect && !_provisioning ? () => _provision(ssid) : null,
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildPasswordField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'WiFi 密码',
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: AppColors.textMuted,
-                letterSpacing: 1.0,
-              ),
-        ),
-        const SizedBox(height: 8),
-        TextField(
-          controller: _passwordController,
-          obscureText: true,
-          decoration: InputDecoration(
-            hintText: '输入 WiFi 密码',
-            hintStyle: TextStyle(color: AppColors.textMuted),
-            filled: true,
-            fillColor: AppColors.cardBackground,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.divider),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.divider),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.accent),
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          ),
-        ),
-      ],
+  InputDecoration _inputDecoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(color: AppColors.textMuted),
+      filled: true,
+      fillColor: AppColors.background,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.divider),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.divider),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.accent),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     );
+  }
+
+  InputDecoration _passwordDecoration() {
+    return _inputDecoration('密码').copyWith(
+      suffixIcon: IconButton(
+        onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+        icon: Icon(
+          _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+          color: AppColors.textMuted,
+        ),
+      ),
+    );
+  }
+
+  IconData _wifiSignalIcon(int rssi) {
+    if (rssi >= -55) return Icons.wifi;
+    if (rssi >= -70) return Icons.wifi_2_bar;
+    return Icons.wifi_1_bar;
   }
 }

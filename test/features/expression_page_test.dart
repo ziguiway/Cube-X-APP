@@ -57,13 +57,13 @@ void main() {
     expect(find.text('大笑'), findsOneWidget);
   });
 
-  testWidgets('ExpressionPage shows eye position buttons', (tester) async {
+  testWidgets('ExpressionPage shows gaze grid', (tester) async {
     await tester.pumpWidget(
       wrapWithProviders(const ExpressionPage()),
     );
-    expect(find.text('左看'), findsOneWidget);
-    expect(find.text('默认'), findsWidgets);
-    expect(find.text('右看'), findsOneWidget);
+    expect(find.text('←'), findsOneWidget);
+    expect(find.text('→'), findsOneWidget);
+    expect(find.text('·'), findsOneWidget);
   });
 
   testWidgets('ExpressionPage renders without crashing', (tester) async {

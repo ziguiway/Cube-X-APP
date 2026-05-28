@@ -27,7 +27,7 @@ class SettingsPage extends ConsumerWidget {
         foregroundColor: AppColors.textPrimary,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         children: [
           _buildWifiSection(context),
           const SizedBox(height: 12),
