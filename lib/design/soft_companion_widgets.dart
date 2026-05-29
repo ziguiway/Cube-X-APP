@@ -103,26 +103,37 @@ class _Eye extends StatelessWidget {
 }
 
 class ScGreetingHeader extends StatelessWidget {
-  const ScGreetingHeader({super.key, required this.title, this.greeting});
+  const ScGreetingHeader({
+    super.key,
+    required this.title,
+    this.greeting,
+    this.subtitle,
+    this.showGreeting = true,
+  });
+
   final String title;
   final String? greeting;
+  final String? subtitle;
+  final bool showGreeting;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
+      padding: EdgeInsets.fromLTRB(24, 8, 24, subtitle != null ? 12 : 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            greeting ?? softCompanionGreeting(),
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textMuted,
+          if (showGreeting) ...[
+            Text(
+              greeting ?? softCompanionGreeting(),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textMuted,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
+            const SizedBox(height: 4),
+          ],
           Text(
             title,
             style: const TextStyle(
@@ -132,6 +143,142 @@ class ScGreetingHeader extends StatelessWidget {
               color: AppColors.textPrimary,
             ),
           ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              subtitle!,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textMuted,
+                height: 1.45,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class ScNavBar extends StatelessWidget {
+  const ScNavBar({
+    super.key,
+    this.backLabel = '‹ 返回',
+    this.onBack,
+    required this.title,
+    this.trailing,
+  });
+
+  final String backLabel;
+  final VoidCallback? onBack;
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 12, 0),
+      child: Row(
+        children: [
+          TextButton(
+            onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.accent,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            ),
+            child: Text(
+              backLabel,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w900,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 72,
+            child: trailing != null
+                ? Align(alignment: Alignment.centerRight, child: trailing)
+                : null,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ScSegmentOption<T> {
+  const ScSegmentOption({required this.value, required this.label});
+  final T value;
+  final String label;
+}
+
+class ScSegmentedControl<T> extends StatelessWidget {
+  const ScSegmentedControl({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<ScSegmentOption<T>> options;
+  final T selected;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.textPrimary.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          for (final option in options)
+            Expanded(
+              child: GestureDetector(
+                onTap: () => onChanged(option.value),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(
+                    color: selected == option.value
+                        ? AppColors.cardBackground
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: selected == option.value
+                        ? [
+                            BoxShadow(
+                              color: AppColors.shadow,
+                              blurRadius: 16,
+                              offset: const Offset(0, 4),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    option.label,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: selected == option.value
+                          ? AppColors.textPrimary
+                          : AppColors.textMuted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -547,6 +694,204 @@ class ScPrimaryButton extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Capsule preset chip (remote speed / carousel dwell).
+class ScPresetChip extends StatelessWidget {
+  const ScPresetChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(100),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.textPrimary : AppColors.surfaceMuted,
+            borderRadius: BorderRadius.circular(100),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: selected ? Colors.white : AppColors.textMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Segmented level bars for sliders (dwell / speed).
+class ScLevelBars extends StatelessWidget {
+  const ScLevelBars({
+    super.key,
+    required this.filled,
+    this.segments = 20,
+    this.peakTail = 4,
+  });
+
+  final int filled;
+  final int segments;
+  final int peakTail;
+
+  @override
+  Widget build(BuildContext context) {
+    final peakStart = (filled - peakTail).clamp(0, segments);
+
+    return Row(
+      children: List.generate(segments, (i) {
+        Color color;
+        if (i >= filled) {
+          color = AppColors.textPrimary.withOpacity(0.08);
+        } else if (i >= peakStart && filled > peakStart) {
+          color = AppColors.lavender;
+        } else {
+          color = AppColors.accent;
+        }
+        return Expanded(
+          child: Container(
+            height: 10,
+            margin: EdgeInsets.only(left: i == 0 ? 0 : 2),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+/// Coral-ring slider thumb used on remote & carousel screens.
+class ScCoralSliderThumb extends SliderComponentShape {
+  const ScCoralSliderThumb();
+
+  @override
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) => const Size(26, 26);
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset center, {
+    required Animation<double> activationAnimation,
+    required Animation<double> enableAnimation,
+    required bool isDiscrete,
+    required TextPainter labelPainter,
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required TextDirection textDirection,
+    required double value,
+    required double textScaleFactor,
+    required Size sizeWithOverflow,
+  }) {
+    final canvas = context.canvas;
+    canvas.drawCircle(
+      center,
+      13,
+      Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.fill
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
+    );
+    canvas.drawCircle(
+      center,
+      13,
+      Paint()
+        ..color = AppColors.accent
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+    canvas.drawCircle(
+      center + const Offset(0, 2),
+      10,
+      Paint()..color = AppColors.accent.withOpacity(0.12),
+    );
+  }
+}
+
+/// Page picker tile (remote / carousel).
+class ScPageTile extends StatelessWidget {
+  const ScPageTile({
+    super.key,
+    required this.emoji,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String emoji;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+          decoration: BoxDecoration(
+            gradient: selected
+                ? const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AppColors.accent, AppColors.accentDeep],
+                  )
+                : null,
+            color: selected ? null : AppColors.surfaceMuted,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: AppColors.accent.withOpacity(0.3),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 22, height: 1.1)),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? Colors.white : AppColors.textPrimary,
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -10,6 +10,7 @@ class DataCard extends StatelessWidget {
     required this.value,
     this.subtitle,
     this.valueColor,
+    this.emoji,
     this.icon,
     this.iconTint,
     this.iconBackground,
@@ -19,6 +20,7 @@ class DataCard extends StatelessWidget {
   final String value;
   final String? subtitle;
   final Color? valueColor;
+  final String? emoji;
   final IconData? icon;
   final Color? iconTint;
   final Color? iconBackground;
@@ -31,7 +33,7 @@ class DataCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (icon != null)
+          if (emoji != null || icon != null)
             Container(
               width: 42,
               height: 42,
@@ -39,13 +41,16 @@ class DataCard extends StatelessWidget {
                 color: iconBackground ?? AppColors.surfaceMuted,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Icon(
-                icon,
-                size: 20,
-                color: iconTint ?? AppColors.textPrimary,
-              ),
+              alignment: Alignment.center,
+              child: emoji != null
+                  ? Text(emoji!, style: const TextStyle(fontSize: 20))
+                  : Icon(
+                      icon,
+                      size: 20,
+                      color: iconTint ?? AppColors.textPrimary,
+                    ),
             ),
-          if (icon != null) const SizedBox(height: 10),
+          if (emoji != null || icon != null) const SizedBox(height: 10),
           Text(
             label,
             style: const TextStyle(
