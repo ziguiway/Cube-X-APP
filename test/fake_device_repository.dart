@@ -102,6 +102,10 @@ class FakeDeviceRepository implements DeviceRepository {
   Future<BleResponse> setCarouselMode(String command) async => const BleOk();
 
   @override
+  Future<BleResponse> applyCarouselConfig(CarouselConfig config) async =>
+      const BleOk();
+
+  @override
   Future<BleResponse> sendInfo(String title, String content) async =>
       const BleOk();
 }

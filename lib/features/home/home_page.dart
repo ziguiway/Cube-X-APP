@@ -41,7 +41,12 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Future<void> _fetchStatus() async {
     final repo = ref.read(deviceRepositoryProvider);
-    final status = await repo.getDeviceStatus();
+    final cached = ref.read(connectionNotifierProvider).deviceStatus;
+    DeviceStatus? status;
+    if (repo.isConnected) {
+      status = await repo.getDeviceStatus();
+    }
+    status ??= cached;
     if (mounted) {
       setState(() {
         _status = status;

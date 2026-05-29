@@ -202,6 +202,9 @@ class CubeDeviceRepository implements DeviceRepository {
 
   @override
   Future<WifiStatus> getWifiStatus() async {
+    if (!_ble.isConnected) {
+      return const WifiStatus(phase: WifiPhase.disconnected);
+    }
     final res = await _ble.sendCommand(
       BleCommand.getWifi(),
       accept: acceptDataOrFail,
@@ -213,6 +216,9 @@ class CubeDeviceRepository implements DeviceRepository {
 
   @override
   Future<DeviceStatus?> getDeviceStatus() async {
+    if (!_ble.isConnected) {
+      return null;
+    }
     final res = await _ble.sendCommand(
       BleCommand.status(),
       accept: acceptDataOrFail,
@@ -310,6 +316,7 @@ class CubeDeviceRepository implements DeviceRepository {
 
   @override
   Future<CarouselConfig?> getCarouselConfig() async {
+    if (!_ble.isConnected) return null;
     final res = await _ble.sendCommand(
       BleCommand.getCarousel(),
       accept: acceptDataOrFail,
@@ -319,10 +326,26 @@ class CubeDeviceRepository implements DeviceRepository {
 
   @override
   Future<BleResponse> setCarouselMode(String command) async {
+    if (!_ble.isConnected) {
+      return const BleFail('未连接设备');
+    }
     return _ble.sendCommand(
       command,
       accept: acceptOkOrFail,
     );
+  }
+
+  @override
+  Future<BleResponse> applyCarouselConfig(CarouselConfig config) async {
+    if (!_ble.isConnected) {
+      return const BleFail('未连接设备');
+    }
+    BleResponse last = const BleOk();
+    for (final command in config.applyCommands) {
+      last = await setCarouselMode(command);
+      if (last is BleFail) return last;
+    }
+    return last;
   }
 
   @override

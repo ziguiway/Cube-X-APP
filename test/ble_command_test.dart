@@ -130,17 +130,37 @@ void main() {
     expect(BleCommand.sendInfo('title', 'content'), 'INFO:title,content');
   });
 
-  test('parse carousel data rotate', () {
-    final r = BleCommand.parseResponse('DATA:rotate');
+  test('parse carousel data rotate with order and dwell', () {
+    final r = BleCommand.parseResponse('DATA:rotate,3,2,1,0,15000');
     final c = BleCommand.parseCarouselConfig(r);
     expect(c, isNotNull);
     expect(c!.mode, CarouselMode.rotate);
+    expect(c.pageOrder, [3, 2, 1, 0]);
+    expect(c.uniformDwellMs, 15000);
   });
 
-  test('parse carousel data fixed', () {
-    final r = BleCommand.parseResponse('DATA:fixed,2');
+  test('parse carousel data rotate per-page dwell', () {
+    final r = BleCommand.parseResponse(
+      'DATA:rotate,3,2,1,0,10000,5000,15000,20000',
+    );
+    final c = BleCommand.parseCarouselConfig(r);
+    expect(c!.pageOrder, [3, 2, 1, 0]);
+    expect(c.dwellMs, [10000, 5000, 15000, 20000]);
+    expect(c.hasUniformDwell, isFalse);
+  });
+
+  test('parse carousel data fixed with list', () {
+    final r = BleCommand.parseResponse('DATA:fixed,0,3,2,1,0,15000');
     final c = BleCommand.parseCarouselConfig(r);
     expect(c, isNotNull);
+    expect(c!.mode, CarouselMode.fixed);
+    expect(c.fixedPageId, 0);
+    expect(c.pageOrder, [3, 2, 1, 0]);
+  });
+
+  test('parse carousel data fixed legacy', () {
+    final r = BleCommand.parseResponse('DATA:fixed,2');
+    final c = BleCommand.parseCarouselConfig(r);
     expect(c!.mode, CarouselMode.fixed);
     expect(c.fixedPageId, 2);
   });

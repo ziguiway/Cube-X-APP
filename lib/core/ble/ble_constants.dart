@@ -15,6 +15,7 @@ class PageIds {
   static const int weather = 2;
   static const int market = 3;
   static const int expression = 4;
+  static const int smartHome = 5;
 }
 
 class BleTimeouts {

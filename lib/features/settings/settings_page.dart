@@ -62,7 +62,7 @@ class SettingsPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              _buildDeviceInfoSection(context, statusAsync),
+              _buildDeviceInfoSection(context, ref, statusAsync),
               const SizedBox(height: 12),
               _buildDeviceActions(context, ref),
               const SizedBox(height: 12),
@@ -76,6 +76,7 @@ class SettingsPage extends ConsumerWidget {
 
   Widget _buildDeviceInfoSection(
     BuildContext context,
+    WidgetRef ref,
     AsyncValue<DeviceStatus?> statusAsync,
   ) {
     return AppCard(
@@ -86,20 +87,35 @@ class SettingsPage extends ConsumerWidget {
           const SizedBox(height: 12),
           statusAsync.when(
             data: (status) => _buildStatusRows(context, status),
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+            loading: () {
+              final cached = ref.watch(connectionNotifierProvider).deviceStatus;
+              if (cached != null) {
+                return _buildStatusRows(context, cached);
+              }
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Center(
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
                 ),
-              ),
-            ),
-            error: (e, _) => Text(
-              '加载失败: $e',
-              style: const TextStyle(color: AppColors.accent),
-            ),
+              );
+            },
+            error: (e, _) {
+              final cached = ref.watch(connectionNotifierProvider).deviceStatus;
+              if (cached != null) {
+                return _buildStatusRows(context, cached);
+              }
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  '未连接设备',
+                  style: TextStyle(color: AppColors.textMuted),
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -327,7 +343,16 @@ class SettingsPage extends ConsumerWidget {
   }
 }
 
-final _deviceStatusProvider = FutureProvider<DeviceStatus?>((ref) async {
-  final repo = ref.watch(deviceRepositoryProvider);
-  return repo.getDeviceStatus();
+/// 连接状态变化时自动刷新；未连接时回退到握手缓存的 [DeviceStatus]。
+final _deviceStatusProvider = FutureProvider.autoDispose<DeviceStatus?>((ref) async {
+  ref.watch(connectionNotifierProvider.select((s) => s.linkPhase));
+  final cached = ref.read(connectionNotifierProvider).deviceStatus;
+  final repo = ref.read(deviceRepositoryProvider);
+
+  if (!repo.isConnected) {
+    return cached;
+  }
+
+  final fresh = await repo.getDeviceStatus();
+  return fresh ?? cached;
 });
