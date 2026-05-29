@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/ble/ble_constants.dart';
 import '../../design/colors.dart';
 import '../../design/decorations.dart';
 
@@ -15,10 +16,10 @@ class MoodSelector extends StatelessWidget {
   final ValueChanged<String> onMoodSelected;
 
   static const List<Map<String, String>> _moods = [
-    {'key': 'happy', 'emoji': '😊', 'label': '开心'},
-    {'key': 'default', 'emoji': '😐', 'label': '默认'},
-    {'key': 'tired', 'emoji': '😴', 'label': '疲倦'},
-    {'key': 'angry', 'emoji': '😠', 'label': '生气'},
+    {'key': ExpressionMoods.happy, 'emoji': '😊', 'label': '开心'},
+    {'key': ExpressionMoods.dflt, 'emoji': '😐', 'label': '默认'},
+    {'key': ExpressionMoods.tired, 'emoji': '😴', 'label': '疲倦'},
+    {'key': ExpressionMoods.angry, 'emoji': '😠', 'label': '生气'},
   ];
 
   @override
@@ -26,11 +27,12 @@ class MoodSelector extends StatelessWidget {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        childAspectRatio: 2.1,
+        mainAxisExtent: 52,
       ),
       itemCount: _moods.length,
       itemBuilder: (context, index) {

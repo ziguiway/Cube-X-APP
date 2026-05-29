@@ -1,8 +1,184 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/ble/ble_constants.dart';
-import '../../design/colors.dart';
 import '../../design/decorations.dart';
+
+/// Geometry aligned with Cube-X RoboEyes defaults (`FluxGarage_RoboEyes.h`, 128×64).
+class _RoboEyesLayout {
+  static const int screenWidth = 128;
+  static const int screenHeight = 64;
+  static const int eyeWidth = 36;
+  static const int eyeHeight = 36;
+  static const double borderRadius = 8;
+  static const int spaceBetween = 10;
+
+  static int get screenConstraintX =>
+      screenWidth - eyeWidth - spaceBetween - eyeWidth;
+
+  static int get screenConstraintY => screenHeight - eyeHeight;
+
+  static ({int x, int y}) leftEyeOrigin(String position) {
+    final maxX = screenConstraintX;
+    final maxY = screenConstraintY;
+    return switch (position) {
+      EyePositions.n => (x: maxX ~/ 2, y: 0),
+      EyePositions.ne => (x: maxX, y: 0),
+      EyePositions.e => (x: maxX, y: maxY ~/ 2),
+      EyePositions.se => (x: maxX, y: maxY),
+      EyePositions.s => (x: maxX ~/ 2, y: maxY),
+      EyePositions.sw => (x: 0, y: maxY),
+      EyePositions.w => (x: 0, y: maxY ~/ 2),
+      EyePositions.nw => (x: 0, y: 0),
+      _ => (x: maxX ~/ 2, y: maxY ~/ 2),
+    };
+  }
+
+  static ({int x, int y}) rightEyeOrigin(int leftX, int leftY) => (
+        x: leftX + eyeWidth + spaceBetween,
+        y: leftY,
+      );
+}
+
+/// Static frame matching firmware `drawEyes()` (no blink/idle animation).
+class _RoboEyesPainter extends CustomPainter {
+  _RoboEyesPainter({required this.mood, required this.eyePosition});
+
+  final String mood;
+  final String eyePosition;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const bg = Colors.black;
+    const eye = Colors.white;
+
+    final scale = math.min(
+      size.width / _RoboEyesLayout.screenWidth,
+      size.height / _RoboEyesLayout.screenHeight,
+    );
+    final dx = (size.width - _RoboEyesLayout.screenWidth * scale) / 2;
+    final dy = (size.height - _RoboEyesLayout.screenHeight * scale) / 2;
+
+    canvas.save();
+    canvas.translate(dx, dy);
+    canvas.scale(scale);
+
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, 128, 64),
+      Paint()..color = bg,
+    );
+
+    final left = _RoboEyesLayout.leftEyeOrigin(eyePosition);
+    final right = _RoboEyesLayout.rightEyeOrigin(left.x, left.y);
+    final w = _RoboEyesLayout.eyeWidth.toDouble();
+    final h = _RoboEyesLayout.eyeHeight.toDouble();
+    final r = _RoboEyesLayout.borderRadius;
+
+    final eyePaint = Paint()..color = eye;
+    final lidPaint = Paint()..color = bg;
+
+    for (final origin in [(left.x, left.y), (right.x, right.y)]) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(origin.$1.toDouble(), origin.$2.toDouble(), w, h),
+          Radius.circular(r),
+        ),
+        eyePaint,
+      );
+    }
+
+    final lidH = _RoboEyesLayout.eyeHeight ~/ 2;
+    switch (mood) {
+      case ExpressionMoods.tired:
+        _tiredLid(canvas, left.x, left.y, w, lidH, lidPaint, leftEye: true);
+        _tiredLid(canvas, right.x, right.y, w, lidH, lidPaint, leftEye: false);
+      case ExpressionMoods.angry:
+        _angryLid(canvas, left.x, left.y, w, lidH, lidPaint, leftEye: true);
+        _angryLid(canvas, right.x, right.y, w, lidH, lidPaint, leftEye: false);
+      case ExpressionMoods.happy:
+        _happyLid(canvas, left.x, left.y, w, h, lidH, r, lidPaint);
+        _happyLid(canvas, right.x, right.y, w, h, lidH, r, lidPaint);
+      default:
+        break;
+    }
+
+    canvas.restore();
+  }
+
+  void _tiredLid(
+    Canvas canvas,
+    int x,
+    int y,
+    double w,
+    int lidH,
+    Paint paint, {
+    required bool leftEye,
+  }) {
+    final path = Path();
+    if (leftEye) {
+      path
+        ..moveTo(x.toDouble(), y - 1.0)
+        ..lineTo(x + w, y - 1.0)
+        ..lineTo(x.toDouble(), y + lidH - 1.0);
+    } else {
+      path
+        ..moveTo(x.toDouble(), y - 1.0)
+        ..lineTo(x + w, y - 1.0)
+        ..lineTo(x + w, y + lidH - 1.0);
+    }
+    path.close();
+    canvas.drawPath(path, paint);
+  }
+
+  void _angryLid(
+    Canvas canvas,
+    int x,
+    int y,
+    double w,
+    int lidH,
+    Paint paint, {
+    required bool leftEye,
+  }) {
+    final path = Path();
+    if (leftEye) {
+      path
+        ..moveTo(x.toDouble(), y - 1.0)
+        ..lineTo(x + w, y - 1.0)
+        ..lineTo(x + w, y + lidH - 1.0);
+    } else {
+      path
+        ..moveTo(x.toDouble(), y - 1.0)
+        ..lineTo(x + w, y - 1.0)
+        ..lineTo(x.toDouble(), y + lidH - 1.0);
+    }
+    path.close();
+    canvas.drawPath(path, paint);
+  }
+
+  void _happyLid(
+    Canvas canvas,
+    int x,
+    int y,
+    double w,
+    double h,
+    int offset,
+    double r,
+    Paint paint,
+  ) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(x - 1.0, (y + h) - offset + 1, w + 2, h),
+        Radius.circular(r),
+      ),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _RoboEyesPainter old) =>
+      old.mood != mood || old.eyePosition != eyePosition;
+}
 
 class EyePreview extends StatelessWidget {
   const EyePreview({
@@ -21,28 +197,8 @@ class EyePreview extends StatelessWidget {
     ExpressionMoods.angry: '生气',
   };
 
-  Alignment _alignmentForGaze(Offset offset) {
-    return Alignment(
-      (offset.dx / 8).clamp(-1.0, 1.0),
-      (offset.dy / 8).clamp(-1.0, 1.0),
-    );
-  }
-
-  Offset get _gazeOffset => switch (eyePosition) {
-        EyePositions.n => const Offset(0, -8),
-        EyePositions.ne => const Offset(8, -8),
-        EyePositions.e => const Offset(8, 0),
-        EyePositions.se => const Offset(8, 8),
-        EyePositions.s => const Offset(0, 8),
-        EyePositions.sw => const Offset(-8, 8),
-        EyePositions.w => const Offset(-8, 0),
-        EyePositions.nw => const Offset(-8, -8),
-        _ => Offset.zero,
-      };
-
   @override
   Widget build(BuildContext context) {
-    final gazeAlignment = _alignmentForGaze(_gazeOffset);
     final moodLabel = _moodLabels[mood] ?? '默认';
 
     return Container(
@@ -55,39 +211,12 @@ class EyePreview extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            CustomPaint(
+              painter: _RoboEyesPainter(mood: mood, eyePosition: eyePosition),
+            ),
             const PixelGridOverlay(),
-            Positioned(
-              top: -30,
-              left: -20,
-              child: Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.accent.withOpacity(0.12),
-                ),
-              ),
-            ),
-            Center(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _buildEye(isLeft: true, gazeAlignment: gazeAlignment),
-                  const SizedBox(width: 48),
-                  _buildEye(isLeft: false, gazeAlignment: gazeAlignment),
-                ],
-              ),
-            ),
-            Positioned(
-              top: 10,
-              right: 10,
-              child: _LiveBadge(),
-            ),
-            Positioned(
-              left: 10,
-              bottom: 10,
-              child: _MoodChip(label: moodLabel),
-            ),
+            Positioned(top: 10, right: 10, child: _LiveBadge()),
+            Positioned(left: 10, bottom: 10, child: _MoodChip(label: moodLabel)),
             Positioned(
               right: 10,
               bottom: 10,
@@ -103,82 +232,6 @@ class EyePreview extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildEye({required bool isLeft, required Alignment gazeAlignment}) {
-    final pupil = AnimatedAlign(
-      alignment: gazeAlignment,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-      child: _eyeCircle(8),
-    );
-
-    switch (mood) {
-      case ExpressionMoods.happy:
-        return Transform.translate(
-          offset: const Offset(0, -6),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [_eyeCircle(18), pupil],
-          ),
-        );
-      case ExpressionMoods.tired:
-        return Stack(
-          alignment: Alignment.center,
-          children: [_eyeCircle(10), pupil],
-        );
-      case ExpressionMoods.angry:
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Transform.rotate(
-              angle: isLeft ? -0.3 : 0.3,
-              child: Container(
-                width: 22,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.accent,
-                  borderRadius: BorderRadius.circular(2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.accent.withOpacity(0.5),
-                      blurRadius: 4,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Stack(
-              alignment: Alignment.center,
-              children: [_eyeCircle(16), pupil],
-            ),
-          ],
-        );
-      default:
-        return Stack(
-          alignment: Alignment.center,
-          children: [_eyeCircle(16), pupil],
-        );
-    }
-  }
-
-  Widget _eyeCircle(double radius) {
-    return Container(
-      width: radius * 2,
-      height: radius * 2,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
     );
   }
@@ -228,7 +281,7 @@ class _LiveBadgeState extends State<_LiveBadge>
               width: 6,
               height: 6,
               decoration: const BoxDecoration(
-                color: AppColors.success,
+                color: Color(0xFF34C759),
                 shape: BoxShape.circle,
               ),
             ),

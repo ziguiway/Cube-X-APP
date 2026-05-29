@@ -150,108 +150,107 @@ class _ExpressionPageState extends ConsumerState<ExpressionPage> {
                 AppSectionCard(
                   title: '动画',
                   child: Row(
-                        children: [
-                          Expanded(
-                            child: AppButton(
-                              label: '眨眼',
-                              compact: true,
-                              onPressed: () =>
-                                  _triggerAnimation(ExpressionAnims.blink),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: AppButton(
-                              label: '困惑',
-                              compact: true,
-                              onPressed: () =>
-                                  _triggerAnimation(ExpressionAnims.confused),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: AppButton(
-                              label: '大笑',
-                              compact: true,
-                              onPressed: () =>
-                                  _triggerAnimation(ExpressionAnims.laugh),
-                            ),
-                          ),
-                        ],
+                    children: [
+                      Expanded(
+                        child: AppButton(
+                          label: '眨眼',
+                          compact: true,
+                          onPressed: () =>
+                              _triggerAnimation(ExpressionAnims.blink),
+                        ),
                       ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: AppButton(
+                          label: '困惑',
+                          compact: true,
+                          onPressed: () =>
+                              _triggerAnimation(ExpressionAnims.confused),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: AppButton(
+                          label: '大笑',
+                          compact: true,
+                          onPressed: () =>
+                              _triggerAnimation(ExpressionAnims.laugh),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 AppSectionCard(
                   title: '视线',
                   child: GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
-                          childAspectRatio: 1.35,
-                        ),
-                        itemCount: 9,
-                        itemBuilder: (context, index) {
-                          final pos = _gazeGrid[index ~/ 3][index % 3];
-                          final selected = pos == _eyePosition;
-                          return Material(
-                            color: Colors.transparent,
-                            child: InkWell(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.zero,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 8,
+                      mainAxisExtent: 44,
+                    ),
+                    itemCount: 9,
+                    itemBuilder: (context, index) {
+                      final pos = _gazeGrid[index ~/ 3][index % 3];
+                      final selected = pos == _eyePosition;
+                      return Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => _setEyePosition(pos),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            decoration: BoxDecoration(
+                              gradient: selected
+                                  ? const LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        AppColors.primary,
+                                        AppColors.primaryDeep,
+                                      ],
+                                    )
+                                  : null,
+                              color: selected ? null : AppColors.surfaceMuted,
                               borderRadius: BorderRadius.circular(12),
-                              onTap: () => _setEyePosition(pos),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                decoration: BoxDecoration(
-                                  gradient: selected
-                                      ? const LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [
-                                            AppColors.primary,
-                                            AppColors.primaryDeep,
-                                          ],
-                                        )
-                                      : null,
+                              border: Border.all(
+                                color: selected
+                                    ? AppColors.primary
+                                    : AppColors.borderSubtle,
+                              ),
+                              boxShadow: selected
+                                  ? [
+                                      BoxShadow(
+                                        color: AppColors.primary
+                                            .withOpacity(0.22),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: Center(
+                              child: Text(
+                                _gazeLabels[pos]!,
+                                style: TextStyle(
+                                  fontSize: 20,
                                   color: selected
-                                      ? null
-                                      : AppColors.surfaceMuted,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: selected
-                                        ? AppColors.primary
-                                        : AppColors.borderSubtle,
-                                  ),
-                                  boxShadow: selected
-                                      ? [
-                                          BoxShadow(
-                                            color: AppColors.primary
-                                                .withOpacity(0.22),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    _gazeLabels[pos]!,
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      color: selected
-                                          ? Colors.white
-                                          : AppColors.textPrimary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
+                                      ? Colors.white
+                                      : AppColors.textPrimary,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
