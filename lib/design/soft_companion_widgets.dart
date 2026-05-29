@@ -41,7 +41,7 @@ class _CubeMascotState extends State<CubeMascot>
   @override
   Widget build(BuildContext context) {
     final radius = widget.size * 0.29;
-    final eye = widget.size * 0.12;
+    final eye = widget.size * 0.20;
     Widget cube = Container(
       width: widget.size,
       height: widget.size,
@@ -55,7 +55,7 @@ class _CubeMascotState extends State<CubeMascot>
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withOpacity(0.22),
-            blurRadius: widget.size * 0.35,
+            blurRadius: widget.size * 0.10,
             offset: Offset(0, widget.size * 0.18),
           ),
         ],
@@ -65,7 +65,7 @@ class _CubeMascotState extends State<CubeMascot>
           mainAxisSize: MainAxisSize.min,
           children: [
             _Eye(size: eye),
-            SizedBox(width: eye * 0.75),
+            SizedBox(width: eye * 0.55),
             _Eye(size: eye),
           ],
         ),
@@ -95,7 +95,7 @@ class _Eye extends StatelessWidget {
       width: size,
       height: size * 1.25,
       decoration: const BoxDecoration(
-        color: AppColors.accent,
+        color: Colors.white,
         borderRadius: BorderRadius.all(Radius.circular(999)),
       ),
     );

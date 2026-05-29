@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../design/colors.dart';
 import '../../design/components.dart';
+import '../../design/soft_companion_widgets.dart';
 import '../../domain/models/ble_response.dart';
 import '../../domain/models/wifi_ap.dart';
 import '../../providers.dart';
@@ -146,23 +147,7 @@ class _WifiStepPageState extends ConsumerState<WifiStepPage> {
       padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
       child: Column(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: const Text(
-              'C',
-              style: TextStyle(
-                color: AppColors.accent,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
+          const CubeMascot(size: 80),
           const SizedBox(height: 12),
           Text(
             '连上家里的网',
