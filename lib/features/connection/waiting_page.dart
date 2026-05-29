@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/connection/connection_notifier.dart';
 import '../../design/colors.dart';
 import '../../design/decorations.dart';
 import '../../domain/models/wifi_status.dart';
@@ -60,11 +61,26 @@ class _WaitingPageState extends ConsumerState<WaitingPage> {
 
     if (status.connected) {
       _pollTimer?.cancel();
-      unawaited(_goHome());
+      unawaited(_confirmReadyAndGoHome());
     }
   }
 
-  Future<void> _goHome() async {
+  /// 配网完成后确认 `mode=ready` 并持久化 isPaired。
+  Future<void> _confirmReadyAndGoHome() async {
+    final repo = ref.read(deviceRepositoryProvider);
+    final deviceStatus = await repo.getDeviceStatus();
+    final store = ref.read(devicePairingStoreProvider);
+    final remoteId = repo.connectedRemoteId;
+
+    if (deviceStatus?.isReadyMode == true && remoteId != null) {
+      await store.markPaired(
+        deviceId: remoteId,
+        deviceName: repo.connectedDeviceName ?? store.deviceName,
+        lastSsid: widget.ssid,
+      );
+      ref.read(connectionNotifierProvider.notifier).attachLinkMonitoring();
+    }
+
     await Future.delayed(const Duration(milliseconds: 400));
     if (!mounted) return;
     context.go('/');

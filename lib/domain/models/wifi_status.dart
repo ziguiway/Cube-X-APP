@@ -1,4 +1,10 @@
-enum WifiPhase { disconnected, connecting, connected, failed }
+enum WifiPhase {
+  disconnected,
+  connecting,
+  connected,
+  reconnecting,
+  failed,
+}
 
 class WifiStatus {
   const WifiStatus({
@@ -14,11 +20,14 @@ class WifiStatus {
   bool get connected => phase == WifiPhase.connected;
 
   static WifiStatus fromDataPayload(String payload) {
-    if (payload == 'disconnected') {
+    if (payload == 'disconnected' || payload == 'none') {
       return const WifiStatus(phase: WifiPhase.disconnected);
     }
     if (payload == 'connecting') {
       return const WifiStatus(phase: WifiPhase.connecting);
+    }
+    if (payload == 'reconnecting') {
+      return const WifiStatus(phase: WifiPhase.reconnecting);
     }
     if (payload == 'failed' || payload == 'connect_failed') {
       return const WifiStatus(phase: WifiPhase.failed);
@@ -38,6 +47,7 @@ class WifiStatus {
         WifiPhase.disconnected => '未连接',
         WifiPhase.connecting => '连接中',
         WifiPhase.connected => '已连接',
+        WifiPhase.reconnecting => 'WiFi 重连中',
         WifiPhase.failed => '连接失败',
       };
 
@@ -45,6 +55,7 @@ class WifiStatus {
         WifiPhase.disconnected => '未连接',
         WifiPhase.connecting => '连接中',
         WifiPhase.connected => ssid ?? '已连接',
+        WifiPhase.reconnecting => 'WiFi 重连中',
         WifiPhase.failed => '连接失败',
       };
 

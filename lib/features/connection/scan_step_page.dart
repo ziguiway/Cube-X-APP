@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/connection/connection_notifier.dart';
 import '../../core/permissions/ble_permissions.dart';
 import '../../design/colors.dart';
 import '../../design/decorations.dart';
 import '../../design/soft_companion_widgets.dart';
 import '../../domain/models/scanned_device.dart';
 import '../../providers.dart';
-import 'wifi_step_page.dart';
 
 class ScanStepPage extends ConsumerStatefulWidget {
   const ScanStepPage({super.key});
@@ -97,11 +98,16 @@ class _ScanStepPageState extends ConsumerState<ScanStepPage> {
         ),
       );
       await repo.connect(d);
+      final conn = ref.read(connectionNotifierProvider.notifier);
+      final status = await conn.completeHandshake();
+      conn.attachLinkMonitoring();
       if (!mounted) return;
       Navigator.of(context).pop();
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const WifiStepPage()),
-      );
+      if (status?.isSetupMode ?? true) {
+        context.go('/wifi-setup');
+      } else {
+        context.go('/');
+      }
     } catch (e) {
       if (mounted) {
         Navigator.of(context).pop();

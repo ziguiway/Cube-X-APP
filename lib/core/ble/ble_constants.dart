@@ -19,6 +19,15 @@ class PageIds {
 
 class BleTimeouts {
   static const Duration immediate = Duration(seconds: 3);
+  static const Duration handshakeWait = Duration(milliseconds: 500);
+  static const Duration directConnect = Duration(milliseconds: 1500);
+  static const Duration reconnectScan = Duration(seconds: 5);
+  static const List<Duration> reconnectBackoff = [
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 5),
+    Duration(seconds: 10),
+  ];
   static const Duration wifiScanFirst = Duration(seconds: 5);
   static const Duration wifiScanNext = Duration(seconds: 15);
   static const Duration wifiConnectPoll = Duration(seconds: 2);

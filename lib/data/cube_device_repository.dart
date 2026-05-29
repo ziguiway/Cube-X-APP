@@ -24,6 +24,9 @@ class CubeDeviceRepository implements DeviceRepository {
   bool get isConnected => _ble.isConnected;
 
   @override
+  String? get connectedRemoteId => _ble.connectedRemoteId;
+
+  @override
   String? get connectedDeviceName => _deviceName;
 
   @override
@@ -32,11 +35,13 @@ class CubeDeviceRepository implements DeviceRepository {
   WifiStatus _enrichWifi(WifiStatus wifi) => WifiStatus(
         phase: wifi.phase,
         ipAddress: wifi.ipAddress,
-        ssid: _connectedWifiSsid,
+        ssid: wifi.ssid ?? _connectedWifiSsid,
       );
 
   @override
-  Stream<List<ScannedDevice>> scanDevices({Duration timeout = const Duration(seconds: 8)}) {
+  Stream<List<ScannedDevice>> scanDevices({
+    Duration timeout = const Duration(seconds: 8),
+  }) {
     final controller = StreamController<List<ScannedDevice>>();
     final map = <String, ScannedDevice>{};
     StreamSubscription<List<ScanResult>>? sub;
@@ -77,6 +82,30 @@ class CubeDeviceRepository implements DeviceRepository {
   }
 
   @override
+  Future<ScannedDevice?> findCubeXDevice({
+    required Duration timeout,
+    String? preferredId,
+  }) async {
+    ScannedDevice? best;
+    ScannedDevice? preferred;
+    final sub = scanDevices(timeout: timeout).listen((list) {
+      for (final d in list) {
+        if (preferredId != null && d.id == preferredId) {
+          preferred = d;
+        }
+        if (best == null || d.rssi > best!.rssi) {
+          best = d;
+        }
+      }
+    });
+
+    await Future.delayed(timeout);
+    await sub.cancel();
+    await stopScan();
+    return preferred ?? best;
+  }
+
+  @override
   Future<void> stopScan() => FlutterBluePlus.stopScan();
 
   @override
@@ -86,10 +115,63 @@ class CubeDeviceRepository implements DeviceRepository {
   }
 
   @override
+  Future<void> connectByRemoteId(String remoteId) async {
+    await _ble.connectByRemoteId(remoteId);
+    _deviceName = BleUuids.deviceNamePrefix;
+  }
+
+  @override
   Future<void> disconnect() async {
     await _ble.disconnect();
     _deviceName = null;
     _connectedWifiSsid = null;
+  }
+
+  @override
+  Stream<BluetoothConnectionState> watchBleLinkState() =>
+      _ble.watchConnectionState();
+
+  @override
+  Stream<DeviceStatus> watchDeviceStatusPush() {
+    return _ble.parsedResponses
+        .map(BleCommand.parseDeviceStatus)
+        .where((s) => s != null)
+        .cast<DeviceStatus>();
+  }
+
+  @override
+  Future<DeviceStatus?> performHandshake() async {
+    final pushed = await _waitForModeStatus(BleTimeouts.handshakeWait);
+    if (pushed != null) {
+      _syncWifiFromStatus(pushed);
+      return pushed;
+    }
+    return getDeviceStatus();
+  }
+
+  Future<DeviceStatus?> _waitForModeStatus(Duration timeout) async {
+    final completer = Completer<DeviceStatus?>();
+    late final StreamSubscription<BleResponse> sub;
+    sub = _ble.parsedResponses.listen((response) {
+      final status = BleCommand.parseDeviceStatus(response);
+      if (status != null && !completer.isCompleted) {
+        completer.complete(status);
+      }
+    });
+
+    try {
+      return await completer.future.timeout(timeout);
+    } on TimeoutException {
+      return null;
+    } finally {
+      await sub.cancel();
+    }
+  }
+
+  void _syncWifiFromStatus(DeviceStatus status) {
+    if (status.wifiSsid != null) {
+      _connectedWifiSsid = status.wifiSsid;
+    }
   }
 
   @override
@@ -129,45 +211,34 @@ class CubeDeviceRepository implements DeviceRepository {
     return _enrichWifi(wifi);
   }
 
-
   @override
   Future<DeviceStatus?> getDeviceStatus() async {
-    // STATUS may still return status_placeholder; GET_WIFI is authoritative for WiFi.
-    final wifiRaw = await _ble.sendCommand(
-      BleCommand.getWifi(),
-      accept: acceptDataOrFail,
-    );
-    final wifiParsed = wifiRaw is BleData
-        ? BleCommand.parseWifiStatus(wifiRaw)
-        : null;
-    final wifi = _enrichWifi(
-      wifiParsed ?? const WifiStatus(phase: WifiPhase.disconnected),
-    );
-    final bleUp = _ble.isConnected;
-
     final res = await _ble.sendCommand(
       BleCommand.status(),
       accept: acceptDataOrFail,
     );
 
     if (res is BleFail) {
-      return bleUp ? DeviceStatus.fromWifi(bleConnected: true, wifi: wifi) : null;
-    }
-
-    if (res is BleData && res.payload == 'status_placeholder') {
-      return DeviceStatus.fromWifi(
-        bleConnected: bleUp,
-        wifi: wifi,
-        isPlaceholder: true,
-      );
+      return _ble.isConnected
+          ? DeviceStatus.fromWifi(
+              bleConnected: true,
+              wifi: const WifiStatus(phase: WifiPhase.disconnected),
+            )
+          : null;
     }
 
     final status = BleCommand.parseDeviceStatus(res);
     if (status == null) {
-      return bleUp ? DeviceStatus.fromWifi(bleConnected: true, wifi: wifi) : null;
+      return _ble.isConnected
+          ? DeviceStatus.fromWifi(
+              bleConnected: true,
+              wifi: const WifiStatus(phase: WifiPhase.disconnected),
+            )
+          : null;
     }
 
-    return status.withWifi(wifi);
+    _syncWifiFromStatus(status);
+    return status;
   }
 
   @override
@@ -178,6 +249,18 @@ class CubeDeviceRepository implements DeviceRepository {
         .where((s) => s != null)
         .map((s) => _enrichWifi(s!));
   }
+
+  @override
+  Future<BleResponse> clearWifi() => _ble.sendCommand(
+        BleCommand.clearWifi(),
+        accept: acceptOkOrFail,
+      );
+
+  @override
+  Future<BleResponse> factoryReset() => _ble.sendCommand(
+        BleCommand.factoryReset(),
+        accept: acceptOkOrFail,
+      );
 
   @override
   Future<BleResponse> switchPage(int pageId) async {

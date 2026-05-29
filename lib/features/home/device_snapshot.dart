@@ -47,7 +47,7 @@ class DeviceSnapshot {
     if (!phoneLinked) return DeviceHealth.offline;
 
     final s = _s;
-    if (s.configSubState == 0 || s.stateId == 9) {
+    if (s.isSetupMode || s.configSubState == 0 || s.stateId == 9) {
       return DeviceHealth.provisioning;
     }
     if (s.configSubState == 2 || s.wifiPhase == WifiPhase.failed) {
@@ -55,6 +55,9 @@ class DeviceSnapshot {
     }
     if (s.wifiPhase == WifiPhase.connecting || s.stateId == 10) {
       return DeviceHealth.connecting;
+    }
+    if (s.wifiPhase == WifiPhase.reconnecting) {
+      return DeviceHealth.ready;
     }
     if (s.isPlaceholder) return DeviceHealth.syncPending;
     if (!s.bleConnected) return DeviceHealth.offline;
@@ -155,6 +158,7 @@ class DeviceSnapshot {
 
   String? _wifiDetailHint(DeviceStatus s) => switch (s.wifiPhase) {
         WifiPhase.connecting => '正在尝试加入路由器',
+        WifiPhase.reconnecting => '设备正在后台重连 WiFi',
         WifiPhase.failed => '请检查 SSID 与密码',
         WifiPhase.disconnected => '配网后设备才能拉取天气等数据',
         WifiPhase.connected => null,

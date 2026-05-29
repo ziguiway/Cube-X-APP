@@ -6,7 +6,7 @@ void main() {
     expect(AppRouter.router, isNotNull);
   });
 
-  test('initial location is connect', () {
+  test('initial location is start', () {
     expect(AppRouter.router.configuration.routes, isNotEmpty);
   });
 }

@@ -24,6 +24,7 @@ class BleClient {
   Future<void> _commandChain = Future<void>.value();
 
   BluetoothDevice? get device => _device;
+  String? get connectedRemoteId => _device?.remoteId.str;
   bool get isConnected => _device != null && _characteristic != null;
 
   Stream<String> get responses => _responseController.stream;
@@ -43,6 +44,23 @@ class BleClient {
     await disconnect();
     _device = device;
     await device.connect(timeout: const Duration(seconds: 15));
+    await _discoverAndSubscribe();
+  }
+
+  /// 用缓存的 remoteId 直连（冷启动回连第一步）。
+  Future<void> connectByRemoteId(String remoteId) async {
+    await disconnect();
+    final device = BluetoothDevice.fromId(remoteId);
+    _device = device;
+    await device.connect(timeout: BleTimeouts.directConnect);
+    await _discoverAndSubscribe();
+  }
+
+  Future<void> _discoverAndSubscribe() async {
+    final device = _device;
+    if (device == null) {
+      throw StateError('未连接设备');
+    }
     final services = await device.discoverServices();
     BluetoothCharacteristic? target;
     for (final s in services) {
@@ -60,6 +78,7 @@ class BleClient {
       throw StateError('未找到 Cube-X BLE 特征值');
     }
     _characteristic = target;
+    // 必须先开 Notify，否则收不到任何回包。
     await target.setNotifyValue(true);
     _notifySub = target.lastValueStream.listen((data) {
       if (data.isEmpty) return;
@@ -68,6 +87,15 @@ class BleClient {
         _responseController.add(text);
       }
     });
+  }
+
+  /// 监听系统层 BLE 断开，供自动回连使用。
+  Stream<BluetoothConnectionState> watchConnectionState() {
+    final d = _device;
+    if (d == null) {
+      return const Stream.empty();
+    }
+    return d.connectionState;
   }
 
   Future<void> disconnect() async {

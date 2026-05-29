@@ -2,6 +2,7 @@ import 'package:cube_x_app/core/ble/ble_client.dart';
 import 'package:cube_x_app/core/ble/ble_command.dart';
 import 'package:cube_x_app/domain/models/ble_response.dart';
 import 'package:cube_x_app/domain/models/carousel_config.dart';
+import 'package:cube_x_app/domain/models/device_mode.dart';
 import 'package:cube_x_app/domain/models/device_status.dart';
 import 'package:cube_x_app/domain/models/wifi_status.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,17 +44,38 @@ void main() {
     expect(s!.phase, WifiPhase.connecting);
   });
 
-  test('parse STATUS payload', () {
+  test('parse STATUS payload (legacy)', () {
     final r = BleCommand.parseResponse('DATA:1,connected,192.168.1.10,3,6');
     final s = BleCommand.parseDeviceStatus(r);
     expect(s!.bleConnected, true);
     expect(s.wifiConnected, true);
     expect(s.pageId, 3);
     expect(s.ipAddress, '192.168.1.10');
+    expect(s.deviceMode, DeviceMode.ready);
+  });
+
+  test('parse STATUS payload (mode=ready)', () {
+    final r = BleCommand.parseResponse(
+      'DATA:mode=ready,wifi=connected,ble=connected,ip=192.168.1.8,ssid=MyHome,page=2,carousel=rotate',
+    );
+    final s = BleCommand.parseDeviceStatus(r);
+    expect(s!.isReadyMode, isTrue);
+    expect(s.wifiConnected, isTrue);
+    expect(s.pageId, 2);
+    expect(s.wifiSsid, 'MyHome');
+    expect(s.carousel, 'rotate');
+  });
+
+  test('parse STATUS payload (mode=setup)', () {
+    final r = BleCommand.parseResponse('DATA:mode=setup,wifi=none');
+    final s = BleCommand.parseDeviceStatus(r);
+    expect(s!.isSetupMode, isTrue);
+    expect(s.wifiPhase, WifiPhase.disconnected);
   });
 
   test('DeviceStatus.withWifi prefers GET_WIFI', () {
     const status = DeviceStatus(
+      deviceMode: DeviceMode.ready,
       bleConnected: true,
       wifiPhase: WifiPhase.disconnected,
       pageId: 2,

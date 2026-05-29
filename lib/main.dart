@@ -2,8 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'core/storage/device_pairing_store.dart';
+import 'providers.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: CubeXApp()));
+  final pairingStore = await DevicePairingStore.create();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        devicePairingStoreProvider.overrideWithValue(pairingStore),
+      ],
+      child: const CubeXApp(),
+    ),
+  );
 }

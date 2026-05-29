@@ -8,6 +8,8 @@ class BleCommand {
   static String scanWifi() => 'SCAN_WIFI';
   static String getWifi() => 'GET_WIFI';
   static String status() => 'STATUS';
+  static String clearWifi() => 'CLEAR_WIFI';
+  static String factoryReset() => 'FACTORY_RESET';
   static String setWifi(String ssid, String password) =>
       'SET_WIFI:$ssid,$password';
   static String page(int pageId) => 'PAGE:$pageId';

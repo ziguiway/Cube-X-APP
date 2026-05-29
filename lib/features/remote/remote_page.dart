@@ -376,8 +376,6 @@ class _MotionCard extends StatelessWidget {
             },
           ),
           const SizedBox(height: 14),
-          _SpeedMeter(value: speed),
-          const SizedBox(height: 4),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
               trackHeight: 6,
@@ -492,40 +490,6 @@ class _SpeedPresetChip extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _SpeedMeter extends StatelessWidget {
-  const _SpeedMeter({required this.value});
-
-  final double value;
-
-  @override
-  Widget build(BuildContext context) {
-    final filled = (value / 5).round().clamp(0, 20);
-
-    return Row(
-      children: List.generate(20, (index) {
-        final active = index < filled;
-        final isPeak = index >= 12 && active;
-        return Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(left: index == 0 ? 0 : 2),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              curve: Curves.easeOut,
-              height: 10,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4),
-                color: active
-                    ? (isPeak ? AppColors.lavender : AppColors.accent)
-                    : AppColors.textPrimary.withOpacity(0.08),
-              ),
-            ),
-          ),
-        );
-      }),
     );
   }
 }

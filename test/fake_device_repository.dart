@@ -5,10 +5,14 @@ import 'package:cube_x_app/domain/models/scanned_device.dart';
 import 'package:cube_x_app/domain/models/wifi_ap.dart';
 import 'package:cube_x_app/domain/models/wifi_status.dart';
 import 'package:cube_x_app/domain/repositories/device_repository.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
 class FakeDeviceRepository implements DeviceRepository {
   @override
   bool get isConnected => false;
+
+  @override
+  String? get connectedRemoteId => null;
 
   @override
   String? get connectedDeviceName => null;
@@ -22,13 +26,32 @@ class FakeDeviceRepository implements DeviceRepository {
   }
 
   @override
+  Future<ScannedDevice?> findCubeXDevice({
+    required Duration timeout,
+    String? preferredId,
+  }) async =>
+      null;
+
+  @override
   Future<void> stopScan() async {}
 
   @override
   Future<void> connect(ScannedDevice scanned) async {}
 
   @override
+  Future<void> connectByRemoteId(String remoteId) async {}
+
+  @override
   Future<void> disconnect() async {}
+
+  @override
+  Future<DeviceStatus?> performHandshake() async => null;
+
+  @override
+  Stream<BluetoothConnectionState> watchBleLinkState() => const Stream.empty();
+
+  @override
+  Stream<DeviceStatus> watchDeviceStatusPush() => const Stream.empty();
 
   @override
   Future<List<WifiAp>> scanWifi() async => [];
@@ -46,6 +69,12 @@ class FakeDeviceRepository implements DeviceRepository {
 
   @override
   Future<DeviceStatus?> getDeviceStatus() async => null;
+
+  @override
+  Future<BleResponse> clearWifi() async => const BleOk();
+
+  @override
+  Future<BleResponse> factoryReset() async => const BleOk();
 
   @override
   Future<BleResponse> switchPage(int pageId) async => const BleOk();

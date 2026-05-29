@@ -4,6 +4,11 @@ import 'package:permission_handler/permission_handler.dart';
 
 class BlePermissions {
   static Future<bool> request() async {
+    if (Platform.isIOS) {
+      final status = await Permission.bluetooth.request();
+      return status.isGranted || status.isLimited;
+    }
+
     if (!Platform.isAndroid) {
       return false;
     }

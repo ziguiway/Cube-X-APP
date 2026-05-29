@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/ble/ble_constants.dart';
+import '../../core/connection/connection_notifier.dart';
 import '../../design/colors.dart';
 import '../../design/components.dart';
 import '../../design/decorations.dart';
 import '../../design/soft_companion_widgets.dart';
 import '../../domain/models/device_status.dart';
 import '../../providers.dart';
-import '../connection/wifi_step_page.dart';
 import 'carousel_settings.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -40,11 +41,7 @@ class SettingsPage extends ConsumerWidget {
                   subtitle: '重新配置设备 WiFi 连接',
                   iconTint: AppColors.info,
                   iconBackground: AppColors.infoSoft,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const WifiStepPage()),
-                    );
-                  },
+                  onTap: () => context.push('/wifi-setup'),
                 ),
               ),
               const SizedBox(height: 12),
@@ -66,6 +63,8 @@ class SettingsPage extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               _buildDeviceInfoSection(context, statusAsync),
+              const SizedBox(height: 12),
+              _buildDeviceActions(context, ref),
               const SizedBox(height: 12),
               _buildAboutSection(context),
             ],
@@ -194,6 +193,87 @@ class SettingsPage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Widget _buildDeviceActions(BuildContext context, WidgetRef ref) {
+    return AppCard(
+      child: Column(
+        children: [
+          AppListTile(
+            icon: Icons.link_off_rounded,
+            title: '忘记设备',
+            subtitle: '清除本机配对记录，可选清除设备 WiFi',
+            iconTint: AppColors.warning,
+            iconBackground: AppColors.warningSoft,
+            onTap: () => _confirmForgetDevice(context, ref),
+          ),
+          const Divider(height: 1, color: AppColors.divider),
+          AppListTile(
+            icon: Icons.restart_alt_rounded,
+            title: '恢复出厂',
+            subtitle: '设备恢复初始状态（需二次确认）',
+            iconTint: AppColors.accent,
+            iconBackground: AppColors.accentSoft,
+            onTap: () => _confirmFactoryReset(context, ref),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirmForgetDevice(BuildContext context, WidgetRef ref) async {
+    final clearWifi = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('忘记设备'),
+        content: const Text('是否同时在设备上清除 WiFi 凭据？'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('仅清 App'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('同时清 WiFi'),
+          ),
+        ],
+      ),
+    );
+    if (clearWifi == null || !context.mounted) return;
+    await ref
+        .read(connectionNotifierProvider.notifier)
+        .forgetDevice(clearWifiOnDevice: clearWifi);
+    if (!context.mounted) return;
+    context.go('/connect');
+  }
+
+  Future<void> _confirmFactoryReset(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('恢复出厂'),
+        content: const Text('此操作不可撤销，确定继续？'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('确定'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+
+    final repo = ref.read(deviceRepositoryProvider);
+    if (repo.isConnected) {
+      await repo.factoryReset();
+    }
+    await ref.read(connectionNotifierProvider.notifier).forgetDevice();
+    if (!context.mounted) return;
+    context.go('/connect');
   }
 
   Widget _buildAboutSection(BuildContext context) {
