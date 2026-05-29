@@ -22,6 +22,8 @@ class _ExpressionPageState extends ConsumerState<ExpressionPage> {
   String _currentMood = ExpressionMoods.dflt;
   String _eyePosition = EyePositions.dflt;
   bool _pageReady = false;
+  int _animationTick = 0;
+  String? _animationType;
 
   static const _gazeGrid = [
     [EyePositions.nw, EyePositions.n, EyePositions.ne],
@@ -78,6 +80,10 @@ class _ExpressionPageState extends ConsumerState<ExpressionPage> {
   }
 
   void _triggerAnimation(String anim) {
+    setState(() {
+      _animationType = anim;
+      _animationTick++;
+    });
     _runBle(ref.read(deviceRepositoryProvider).triggerAnimation(anim));
   }
 
@@ -137,7 +143,12 @@ class _ExpressionPageState extends ConsumerState<ExpressionPage> {
                       ],
                     ),
                   ),
-                EyePreview(mood: _currentMood, eyePosition: _eyePosition),
+                EyePreview(
+                  mood: _currentMood,
+                  eyePosition: _eyePosition,
+                  animationTick: _animationTick,
+                  animationType: _animationType,
+                ),
                 const SizedBox(height: 20),
                 AppSectionCard(
                   title: '心情',
