@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cube-X 首页设计方案</title>
+  <style>
+    :root {
+      --primary: #1A1A2E;
+      --primary-deep: #2D2D4A;
+      --accent: #FF6B6B;
+      --accent-soft: #FFE8EC;
+      --success: #2D8A56;
+      --success-soft: #E8F9EE;
+      --mint: #7EC8A3;
+      --lavender: #B8A9E8;
+      --lavender-soft: #F3F0FF;
+      --warning: #F59E0B;
+      --info: #3B82F6;
+      --info-soft: #EFF6FF;
+      --bg: #FAF6F0;
+      --card: #FFFFFF;
+      --text: #3D3832;
+      --text-muted: #9A9288;
+      --shadow: rgba(61, 56, 50, 0.08);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; background: #EDE8E0; color: var(--text); padding: 32px 20px 60px; }
+    .page-header { max-width: 1100px; margin: 0 auto 28px; }
+    .page-header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .page-header p { color: var(--text-muted); font-size: 15px; max-width: 680px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1100px; margin: 0 auto 24px; }
+    .tab { border: none; background: var(--card); color: var(--text-muted); padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .tab.active { background: var(--primary); color: white; }
+    .layout { display: grid; grid-template-columns: 1fr 340px; gap: 32px; max-width: 1100px; margin: 0 auto; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .phone { width: 375px; margin: 0 auto; background: var(--bg); border-radius: 36px; border: 8px solid #1a1a1a; box-shadow: 0 24px 60px rgba(0,0,0,0.18); min-height: 780px; position: relative; overflow: hidden; }
+    .phone-scroll { height: 708px; overflow-y: auto; padding-bottom: 88px; }
+    .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 72px; background: rgba(255,255,255,0.92); border-top: 1px solid rgba(61,56,50,0.08); display: flex; justify-content: space-around; align-items: center; }
+    .nav-item { font-size: 10px; color: var(--text-muted); font-weight: 600; text-align: center; }
+    .nav-item.active { color: var(--accent); }
+    .notes { background: var(--card); border-radius: var(--radius); padding: 24px; box-shadow: 0 4px 24px var(--shadow); }
+    .notes .tag { display: inline-block; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; margin-bottom: 14px; }
+    .concept { display: none; } .concept.active { display: block; }
+    .greeting { padding: 16px 20px 0; font-size: 13px; color: var(--text-muted); }
+    .title-row { padding: 4px 20px 0; font-size: 26px; font-weight: 800; }
+    .card { background: var(--card); border-radius: var(--radius); box-shadow: 0 2px 16px var(--shadow); }
+    .hero { margin: 16px 20px; padding: 20px; display: flex; gap: 16px; align-items: center; }
+    .cube { width: 68px; height: 68px; background: linear-gradient(135deg, var(--primary), var(--primary-deep)); border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .eye { width: 12px; height: 15px; background: white; border-radius: 99px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px; }
+    .data-card { padding: 16px; }
+    .data-card .label { font-size: 11px; color: var(--text-muted); }
+    .data-card .value { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .section-label { padding: 20px 20px 10px; font-size: 13px; font-weight: 700; color: var(--text-muted); }
+    .list-group { margin: 0 20px; }
+    .list-row { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid rgba(61,56,50,0.06); align-items: center; }
+    .screen-preview { margin: 16px 20px; padding: 20px; background: linear-gradient(160deg, #6366F1, #8B5CF6); color: white; }
+    .screen-preview .time { font-size: 42px; font-weight: 800; }
+    .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px; }
+    .action-btn { padding: 16px; }
+    .health-ring { margin: 20px; padding: 24px; text-align: center; }
+    .ring { width: 100px; height: 100px; border-radius: 50%; border: 6px solid var(--success-soft); border-top-color: var(--success); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+    .minimal-hero { text-align: center; padding: 32px 20px; }
+    .fab-row { display: flex; gap: 12px; padding: 20px; justify-content: center; }
+    .fab { padding: 14px 22px; border-radius: 99px; font-size: 14px; font-weight: 700; border: none; }
+    .fab.primary { background: var(--accent); color: white; }
+    .compare-table { max-width: 1100px; margin: 40px auto 0; background: var(--card); border-radius: var(--radius); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 12px 16px; border-bottom: 1px solid rgba(61,56,50,0.06); text-align: left; }
+    .yes { color: var(--success); font-weight: 700; }
+    .back-link { max-width: 1100px; margin: 0 auto 16px; font-size: 13px; }
+    .back-link a { color: var(--info); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <p class="back-link"><a href="index.html">← 返回 UI 概念稿索引</a></p>
+  <div class="page-header">
+    <h1>Cube-X 首页信息架构 · 4 套方案</h1>
+    <p>基于 DeviceSnapshot 可获取的数据，为「我的小方块」提供不同信息优先级的设计方向。点击标签切换预览。</p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="a">A · 状态仪表盘</button>
+    <button class="tab" data-tab="b">B · 屏幕优先</button>
+    <button class="tab" data-tab="c">C · 健康中心</button>
+    <button class="tab" data-tab="d">D · 极简一瞥</button>
+  </div>
+  <div class="layout">
+    <div>
+      <div class="concept active" id="concept-a">
+        <div class="phone"><div class="phone-scroll">
+          <div class="greeting">下午好 👋</div><div class="title-row">我的小方块</div>
+          <div class="hero card"><div class="cube"><div class="eye"></div><div class="eye"></div></div><div><h3>Cube-X · 客厅</h3><p>一切正常 · 在线</p></div></div>
+          <div class="grid-2">
+            <div class="card data-card"><div class="label">当前页面</div><div class="value">时钟</div></div>
+            <div class="card data-card"><div class="label">WiFi</div><div class="value" style="color:var(--success)">Home_5G</div></div>
+            <div class="card data-card"><div class="label">蓝牙</div><div class="value" style="color:var(--success)">已连接</div></div>
+            <div class="card data-card"><div class="label">状态</div><div class="value" style="color:var(--success)">在线</div></div>
+          </div>
+          <div class="section-label">还想知道什么？</div>
+          <div class="card list-group">
+            <div class="list-row"><div>📶 Wi-Fi</div><div style="margin-left:auto;color:var(--success);font-weight:700">已连接</div></div>
+            <div class="list-row"><div>🔵 蓝牙</div><div style="margin-left:auto;color:var(--success);font-weight:700">已连接</div></div>
+            <div class="list-row"><div>💚 健康</div><div style="margin-left:auto;color:var(--success);font-weight:700">棒棒的</div></div>
+          </div>
+        </div><div class="bottom-nav"><div class="nav-item active">首页</div><div class="nav-item">遥控</div><div class="nav-item">表情</div><div class="nav-item">设置</div></div></div>
+      </div>
+      <div class="concept" id="concept-b">
+        <div class="phone"><div class="phone-scroll">
+          <div class="greeting">下午好 👋</div><div class="title-row">我的小方块</div>
+          <div class="screen-preview card"><div>🕐 时钟模式</div><div class="time">14:32</div><p>立方体屏幕正在显示当前时间</p></div>
+          <div class="section-label">快捷操作</div>
+          <div class="quick-actions">
+            <div class="card action-btn"><div>🎮 遥控</div><small>方向与速度</small></div>
+            <div class="card action-btn"><div>😊 表情</div><small>心情与眼神</small></div>
+          </div>
+          <div class="section-label">连接</div>
+          <div class="card list-group" style="margin:0 20px">
+            <div class="list-row">蓝牙 · 已连接</div>
+            <div class="list-row">WiFi · Home_5G · 192.168.1.42</div>
+            <div class="list-row">轮播 · 时钟 → 天气 → 表情</div>
+          </div>
+        </div><div class="bottom-nav"><div class="nav-item active">首页</div><div class="nav-item">遥控</div><div class="nav-item">表情</div><div class="nav-item">设置</div></div></div>
+      </div>
+      <div class="concept" id="concept-c">
+        <div class="phone"><div class="phone-scroll">
+          <div class="greeting">下午好 👋</div><div class="title-row">我的小方块</div>
+          <div class="health-ring card"><div class="ring">💚</div><h3>一切正常</h3><p style="color:var(--text-muted);font-size:13px">蓝牙与 WiFi 均在线</p></div>
+          <div class="section-label">连接详情</div>
+          <div class="card list-group" style="margin:0 20px">
+            <div class="list-row">手机蓝牙 · 已连接</div>
+            <div class="list-row">设备 WiFi · Home_5G · 192.168.1.42</div>
+            <div class="list-row">屏幕模式 · 时钟</div>
+          </div>
+          <div class="section-label">最近动态</div>
+          <div class="card list-group" style="margin:0 20px">
+            <div class="list-row">14:32 状态同步完成 (page=0)</div>
+            <div class="list-row">14:28 WiFi 重连成功</div>
+          </div>
+        </div><div class="bottom-nav"><div class="nav-item active">首页</div><div class="nav-item">遥控</div><div class="nav-item">表情</div><div class="nav-item">设置</div></div></div>
+      </div>
+      <div class="concept" id="concept-d">
+        <div class="phone"><div class="phone-scroll">
+          <div class="minimal-hero"><div class="cube" style="margin:0 auto 16px"><div class="eye"></div><div class="eye"></div></div><h2>Cube-X</h2><p>一切正常 · 时钟模式</p></div>
+          <div class="fab-row"><button class="fab primary">🎮 遥控</button><button class="fab" style="background:#fff">😊 表情</button></div>
+          <div class="section-label">展开详情</div>
+          <div class="card list-group"><div class="list-row">WiFi · Home_5G · 192.168.1.42</div><div class="list-row">当前页面 · 时钟</div><div class="list-row">健康 · 棒棒的</div></div>
+        </div><div class="bottom-nav"><div class="nav-item active">首页</div><div class="nav-item">遥控</div><div class="nav-item">表情</div><div class="nav-item">设置</div></div></div>
+      </div>
+    </div>
+    <div class="notes" id="notes"></div>
+  </div>
+  <div class="compare-table"><h2 style="padding:20px 24px 0">方案对比</h2>
+    <table>
+      <tr><th>信息模块</th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+      <tr><td>设备健康</td><td class="yes">Hero</td><td>概况</td><td class="yes">大环</td><td class="yes">标题</td></tr>
+      <tr><td>屏幕预览</td><td>小卡</td><td class="yes">大卡</td><td>列表</td><td>一行</td></tr>
+      <tr><td>快捷入口</td><td>—</td><td class="yes">主区</td><td class="yes">底部</td><td class="yes">FAB</td></tr>
+      <tr><td>实现成本</td><td class="yes">低</td><td>中</td><td>中</td><td class="yes">低</td></tr>
+    </table>
+  </div>
+  <script>
+    const notes = {
+      a: { tag:'推荐：日常伴侣', title:'A · 状态仪表盘', desc:'接近当前实现，适合确认设备是否正常。', items:['四宫格扫完核心指标','与现有代码改动最小','WiFi/蓝牙信息有重复','缺少快捷入口'] },
+      b: { tag:'推荐：内容展示', title:'B · 屏幕优先', desc:'把立方体正在显示什么作为首页主角。', items:['屏幕预览直观','快捷操作前置','可展示 carousel','需按 pageId 做预览 UI'] },
+      c: { tag:'推荐：排障场景', title:'C · 健康中心', desc:'健康状态为核心，连接链路清晰。', items:['适合排查问题','可扩展事件日志','日常信息偏多','最近动态需额外记录'] },
+      d: { tag:'推荐：轻度用户', title:'D · 极简一瞥', desc:'3秒回答在线吗、在干嘛。', items:['视觉最干净','遥控/表情一步到达','细节需展开','可与 A 下拉组合'] }
+    };
+    function render(id){ const n=notes[id]; document.getElementById('notes').innerHTML=`<span class="tag">${n.tag}</span><h2>${n.title}</h2><p style="color:var(--text-muted);margin:12px 0">${n.desc}</p><ul>${n.items.map(i=>'<li>'+i+'</li>').join('')}</ul>`; }
+    render('a');
+    document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{ document.querySelectorAll('.tab,.concept').forEach(el=>el.classList.remove('active')); tab.classList.add('active'); document.getElementById('concept-'+tab.dataset.tab).classList.add('active'); render(tab.dataset.tab); }));
+  </script>
+</body>
+</html>

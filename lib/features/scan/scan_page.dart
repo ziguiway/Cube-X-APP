@@ -33,7 +33,7 @@ class _ScanPageState extends ConsumerState<ScanPage> {
     if (!mounted) return;
     setState(() {
       _permissionOk = ok;
-      if (!ok) _error = '需要蓝牙与定位权限才能扫描设备';
+      if (!ok) _error = BlePermissions.deniedMessage;
     });
     if (ok) _startScan();
   }

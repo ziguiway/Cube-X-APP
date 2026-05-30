@@ -37,7 +37,7 @@ class _ScanStepPageState extends ConsumerState<ScanStepPage> {
     if (!mounted) return;
     setState(() {
       _permissionOk = ok;
-      if (!ok) _error = '需要蓝牙与定位权限才能找小伙伴';
+      if (!ok) _error = BlePermissions.deniedMessage;
     });
     if (ok) _startScan();
   }
@@ -162,9 +162,30 @@ class _ScanStepPageState extends ConsumerState<ScanStepPage> {
   Widget _buildBody() {
     if (!_permissionOk) {
       return Center(
-        child: Text(
-          _error ?? '正在请求权限…',
-          style: const TextStyle(color: AppColors.textMuted),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                _error ?? '正在请求权限…',
+                style: const TextStyle(color: AppColors.textMuted),
+                textAlign: TextAlign.center,
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 20),
+                ScPrimaryButton(
+                  label: '重试',
+                  onPressed: _init,
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: BlePermissions.openSettingsIfNeeded,
+                  child: const Text('打开系统设置'),
+                ),
+              ],
+            ],
+          ),
         ),
       );
     }

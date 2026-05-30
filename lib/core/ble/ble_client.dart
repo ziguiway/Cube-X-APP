@@ -16,6 +16,26 @@ bool acceptDataOrFail(BleResponse response) =>
 bool acceptScanWifiFirst(BleResponse response) => acceptOkOrFail(response);
 
 class BleClient {
+  static Future<void> ensureAdapterOn({
+    Duration timeout = const Duration(seconds: 8),
+  }) async {
+    if (FlutterBluePlus.adapterStateNow == BluetoothAdapterState.on) {
+      return;
+    }
+
+    final state = await FlutterBluePlus.adapterState
+        .where((s) => s != BluetoothAdapterState.unknown)
+        .first
+        .timeout(timeout);
+
+    if (state == BluetoothAdapterState.unauthorized) {
+      throw StateError('蓝牙权限未授予');
+    }
+    if (state != BluetoothAdapterState.on) {
+      throw StateError('请先打开手机蓝牙');
+    }
+  }
+
   BluetoothDevice? _device;
   BluetoothCharacteristic? _characteristic;
   StreamSubscription<List<int>>? _notifySub;
@@ -32,12 +52,32 @@ class BleClient {
   Stream<BleResponse> get parsedResponses =>
       responses.map(BleCommand.parseResponse);
 
+  /// iOS 扫描阶段 [platformName] 常为空，名称在广播 [advName] 中。
+  static String advertisedName(ScanResult result) {
+    final fromPacket = result.advertisementData.advName;
+    if (fromPacket.isNotEmpty) return fromPacket;
+
+    final fromCache = result.device.advName;
+    if (fromCache.isNotEmpty) return fromCache;
+
+    final platform = result.device.platformName;
+    if (platform.isNotEmpty) return platform;
+
+    return '';
+  }
+
+  static bool _hasCubeService(ScanResult result) {
+    final target = BleUuids.service.str.toLowerCase();
+    return result.advertisementData.serviceUuids
+        .any((uuid) => uuid.str.toLowerCase() == target);
+  }
+
   static bool matchesCubeX(ScanResult result) {
-    final name = result.device.platformName;
+    final name = advertisedName(result);
     if (name.contains(BleUuids.deviceNamePrefix)) {
       return true;
     }
-    return result.advertisementData.serviceUuids.contains(BleUuids.service);
+    return _hasCubeService(result);
   }
 
   Future<void> connect(BluetoothDevice device) async {

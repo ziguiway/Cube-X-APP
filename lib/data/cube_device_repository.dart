@@ -47,27 +47,33 @@ class CubeDeviceRepository implements DeviceRepository {
     StreamSubscription<List<ScanResult>>? sub;
 
     Future<void> start() async {
-      await FlutterBluePlus.stopScan();
-      sub = FlutterBluePlus.scanResults.listen((results) {
-        for (final r in results) {
-          if (!BleClient.matchesCubeX(r)) continue;
-          final name = r.device.platformName.isNotEmpty
-              ? r.device.platformName
-              : 'Cube-X';
-          final id = r.device.remoteId.str;
-          map[id] = ScannedDevice(
-            device: r.device,
-            name: name,
-            rssi: r.rssi,
-          );
+      try {
+        await BleClient.ensureAdapterOn();
+        await FlutterBluePlus.stopScan();
+        sub = FlutterBluePlus.scanResults.listen((results) {
+          for (final r in results) {
+            if (!BleClient.matchesCubeX(r)) continue;
+            final name = BleClient.advertisedName(r);
+            final id = r.device.remoteId.str;
+            map[id] = ScannedDevice(
+              device: r.device,
+              name: name.isNotEmpty ? name : 'Cube-X',
+              rssi: r.rssi,
+            );
+          }
+          controller.add(map.values.toList()
+            ..sort((a, b) => b.rssi.compareTo(a.rssi)));
+        });
+        await FlutterBluePlus.startScan(timeout: timeout);
+      } catch (e) {
+        if (!controller.isClosed) {
+          controller.addError(e);
+          await controller.close();
         }
-        controller.add(map.values.toList()
-          ..sort((a, b) => b.rssi.compareTo(a.rssi)));
-      });
-      await FlutterBluePlus.startScan(timeout: timeout);
+      }
     }
 
-    start();
+    unawaited(start());
     Future.delayed(timeout, () async {
       await stopScan();
       if (!controller.isClosed) await controller.close();
