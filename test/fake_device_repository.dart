@@ -108,4 +108,13 @@ class FakeDeviceRepository implements DeviceRepository {
   @override
   Future<BleResponse> sendInfo(String title, String content) async =>
       const BleOk();
+
+  @override
+  Future<BleResponse> setExploreOn() async => const BleOk();
+
+  @override
+  Future<BleResponse> setExploreOff() async => const BleOk();
+
+  @override
+  Future<bool?> getExploreStatus() async => false;
 }

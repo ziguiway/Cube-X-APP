@@ -19,12 +19,14 @@ class AppConnectionState {
     this.linkPhase = BleLinkPhase.disconnected,
     this.deviceStatus,
     this.isAutoReconnecting = false,
+    this.isExploreMode = false,
     this.lastError,
   });
 
   final BleLinkPhase linkPhase;
   final DeviceStatus? deviceStatus;
   final bool isAutoReconnecting;
+  final bool isExploreMode;
   final String? lastError;
 
   bool get isBleConnected => linkPhase == BleLinkPhase.connected;
@@ -41,6 +43,7 @@ class AppConnectionState {
     BleLinkPhase? linkPhase,
     DeviceStatus? deviceStatus,
     bool? isAutoReconnecting,
+    bool? isExploreMode,
     String? lastError,
     bool clearError = false,
     bool clearStatus = false,
@@ -49,6 +52,7 @@ class AppConnectionState {
       linkPhase: linkPhase ?? this.linkPhase,
       deviceStatus: clearStatus ? null : (deviceStatus ?? this.deviceStatus),
       isAutoReconnecting: isAutoReconnecting ?? this.isAutoReconnecting,
+      isExploreMode: isExploreMode ?? this.isExploreMode,
       lastError: clearError ? null : (lastError ?? this.lastError),
     );
   }

@@ -361,4 +361,27 @@ class CubeDeviceRepository implements DeviceRepository {
       accept: acceptOkOrFail,
     );
   }
+
+  @override
+  Future<BleResponse> setExploreOn() => _ble.sendCommand(
+        BleCommand.exploreOn(),
+        accept: acceptOkOrFail,
+      );
+
+  @override
+  Future<BleResponse> setExploreOff() => _ble.sendCommand(
+        BleCommand.exploreOff(),
+        accept: acceptOkOrFail,
+      );
+
+  @override
+  Future<bool?> getExploreStatus() async {
+    if (!_ble.isConnected) return null;
+    final res = await _ble.sendCommand(
+      BleCommand.exploreStatus(),
+      accept: (r) => r is BleData || r is BleFail,
+    );
+    if (res is BleFail) return null;
+    return BleCommand.parseExploreStatus(res);
+  }
 }

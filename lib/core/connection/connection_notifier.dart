@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/models/ble_response.dart';
 import '../../domain/models/device_status.dart';
 import '../../domain/repositories/device_repository.dart';
 import '../../core/providers/device_providers.dart';
@@ -49,8 +50,16 @@ class ConnectionNotifier extends Notifier<AppConnectionState> {
     if (status != null) {
       _applyConnectedStatus(status);
       await _persistFromStatus(status);
+      unawaited(_syncExploreStatus());
     }
     return status;
+  }
+
+  Future<void> _syncExploreStatus() async {
+    final exploreOn = await _repo.getExploreStatus();
+    if (exploreOn != null) {
+      state = state.copyWith(isExploreMode: exploreOn);
+    }
   }
 
   void _applyConnectedStatus(DeviceStatus status) {
@@ -86,6 +95,7 @@ class ConnectionNotifier extends Notifier<AppConnectionState> {
         state = state.copyWith(
           linkPhase: BleLinkPhase.disconnected,
           clearStatus: true,
+          isExploreMode: false,
         );
         unawaited(onBleDisconnected());
       }
@@ -184,6 +194,13 @@ class ConnectionNotifier extends Notifier<AppConnectionState> {
     await _repo.disconnect();
     await _store.clear();
     state = const AppConnectionState();
+  }
+
+  Future<void> toggleExplore(bool on) async {
+    final res = on ? await _repo.setExploreOn() : await _repo.setExploreOff();
+    if (res is BleOk) {
+      state = state.copyWith(isExploreMode: on);
+    }
   }
 
   void _disposeSubscriptions() {

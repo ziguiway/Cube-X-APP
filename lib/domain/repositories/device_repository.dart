@@ -46,4 +46,8 @@ abstract class DeviceRepository {
   Future<BleResponse> setCarouselMode(String command);
   Future<BleResponse> applyCarouselConfig(CarouselConfig config);
   Future<BleResponse> sendInfo(String title, String content);
+
+  Future<BleResponse> setExploreOn();
+  Future<BleResponse> setExploreOff();
+  Future<bool?> getExploreStatus();
 }

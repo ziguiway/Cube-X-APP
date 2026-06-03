@@ -59,6 +59,12 @@ class ExpressionAnims {
   static const laugh = 'laugh';
 }
 
+class ExploreCommands {
+  static const on = 'EXPLORE:ON';
+  static const off = 'EXPLORE:OFF';
+  static const status = 'EXPLORE:STATUS';
+}
+
 class EyePositions {
   static const n = 'n';
   static const ne = 'ne';

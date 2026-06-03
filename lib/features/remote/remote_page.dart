@@ -137,6 +137,14 @@ class _RemotePageState extends ConsumerState<RemotePage> {
                   onDirectionUp: _onDirectionUp,
                   onStop: _onEmergencyStop,
                 ),
+                const SizedBox(height: 14),
+                _ExploreCard(
+                  enabled: isConnected,
+                  isExploreOn: ref.watch(connectionNotifierProvider).isExploreMode,
+                  onToggle: (on) => ref
+                      .read(connectionNotifierProvider.notifier)
+                      .toggleExplore(on),
+                ),
               ],
             ),
           ),
@@ -536,6 +544,131 @@ class _CoralThumbShape extends SliderComponentShape {
       center + const Offset(0, 2),
       10,
       Paint()..color = AppColors.accent.withOpacity(0.12),
+    );
+  }
+}
+
+class _ExploreCard extends StatelessWidget {
+  const _ExploreCard({
+    required this.enabled,
+    required this.isExploreOn,
+    required this.onToggle,
+  });
+
+  final bool enabled;
+  final bool isExploreOn;
+  final ValueChanged<bool> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return ScSoftCard(
+      title: '自由探索',
+      subtitle: '让它自己溜达溜达，到处看看',
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 200),
+        opacity: enabled ? 1 : 0.42,
+        child: IgnorePointer(
+          ignoring: !enabled,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isExploreOn ? '探索中…' : '待机中',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        color: isExploreOn
+                            ? AppColors.accent
+                            : AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      isExploreOn ? '它会自己走动和做表情哦' : '打开后它自己溜达',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textMuted,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              _ExploreToggle(
+                isOn: isExploreOn,
+                onChanged: onToggle,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ExploreToggle extends StatelessWidget {
+  const _ExploreToggle({
+    required this.isOn,
+    required this.onChanged,
+  });
+
+  final bool isOn;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => onChanged(!isOn),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutCubic,
+        width: 56,
+        height: 32,
+        padding: EdgeInsets.all(isOn ? 3 : 3),
+        decoration: BoxDecoration(
+          gradient: isOn
+              ? const LinearGradient(
+                  colors: [AppColors.accent, AppColors.accentDeep],
+                )
+              : null,
+          color: isOn ? null : AppColors.surfaceMuted,
+          borderRadius: BorderRadius.circular(100),
+          boxShadow: isOn
+              ? [
+                  BoxShadow(
+                    color: AppColors.accent.withOpacity(0.35),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
+        child: AnimatedAlign(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+          alignment: isOn ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.12),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

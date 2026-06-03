@@ -60,6 +60,17 @@ class BleCommand {
   static String getCarousel() => 'GET_CAROUSEL';
   static String sendInfo(String title, String content) => 'INFO:$title,$content';
 
+  static String exploreOn() => 'EXPLORE:ON';
+  static String exploreOff() => 'EXPLORE:OFF';
+  static String exploreStatus() => 'EXPLORE:STATUS';
+
+  static bool? parseExploreStatus(BleResponse response) {
+    if (response is! BleData) return null;
+    final payload = response.payload;
+    if (!payload.startsWith('explore=')) return null;
+    return payload.substring('explore='.length) == 'on';
+  }
+
   static CarouselConfig? parseCarouselConfig(BleResponse response) {
     if (response is! BleData) return null;
     return CarouselConfig.fromDataPayload(response.payload);
