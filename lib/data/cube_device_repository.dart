@@ -7,6 +7,7 @@ import '../core/ble/ble_command.dart';
 import '../core/ble/ble_constants.dart';
 import '../domain/models/ble_response.dart';
 import '../domain/models/carousel_config.dart';
+import '../domain/models/explore_config.dart';
 import '../domain/models/scanned_device.dart';
 import '../domain/models/wifi_ap.dart';
 import '../domain/models/device_status.dart';
@@ -61,8 +62,8 @@ class CubeDeviceRepository implements DeviceRepository {
               rssi: r.rssi,
             );
           }
-          controller.add(map.values.toList()
-            ..sort((a, b) => b.rssi.compareTo(a.rssi)));
+          controller.add(
+              map.values.toList()..sort((a, b) => b.rssi.compareTo(a.rssi)));
         });
         await FlutterBluePlus.startScan(timeout: timeout);
       } catch (e) {
@@ -383,5 +384,28 @@ class CubeDeviceRepository implements DeviceRepository {
     );
     if (res is BleFail) return null;
     return BleCommand.parseExploreStatus(res);
+  }
+
+  @override
+  Future<ExploreConfig?> getExploreConfig() async {
+    if (!_ble.isConnected) return null;
+    final res = await _ble.sendCommand(
+      BleCommand.getExploreConfig(),
+      accept: acceptDataOrFail,
+    );
+    return BleCommand.parseExploreConfig(res);
+  }
+
+  @override
+  Future<BleResponse> applyExploreConfig(ExploreConfig config) async {
+    if (!_ble.isConnected) {
+      return const BleFail('未连接设备');
+    }
+    BleResponse last = const BleOk();
+    for (final command in config.applyCommands) {
+      last = await _ble.sendCommand(command, accept: acceptOkOrFail);
+      if (last is BleFail) return last;
+    }
+    return last;
   }
 }

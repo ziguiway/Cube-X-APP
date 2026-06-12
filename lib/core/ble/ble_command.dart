@@ -1,6 +1,7 @@
 import '../../domain/models/ble_response.dart';
 import '../../domain/models/carousel_config.dart';
 import '../../domain/models/device_status.dart';
+import '../../domain/models/explore_config.dart';
 import '../../domain/models/wifi_ap.dart';
 import '../../domain/models/wifi_status.dart';
 
@@ -58,7 +59,8 @@ class BleCommand {
   static String triggerAnimation(String anim) => 'EXPR_ANIM:$anim';
   static String setEyePosition(String pos) => 'EXPR_POS:$pos';
   static String getCarousel() => 'GET_CAROUSEL';
-  static String sendInfo(String title, String content) => 'INFO:$title,$content';
+  static String sendInfo(String title, String content) =>
+      'INFO:$title,$content';
 
   static String exploreOn() => 'EXPLORE:ON';
   static String exploreOff() => 'EXPLORE:OFF';
@@ -74,5 +76,23 @@ class BleCommand {
   static CarouselConfig? parseCarouselConfig(BleResponse response) {
     if (response is! BleData) return null;
     return CarouselConfig.fromDataPayload(response.payload);
+  }
+
+  // --- Explore config commands ---
+
+  static String setExploreSpeed(int min, [int? max]) =>
+      max != null ? 'SET_EXPLORE_SPEED:$min,$max' : 'SET_EXPLORE_SPEED:$min';
+  static String setExploreLook(int minMs, int maxMs) =>
+      'SET_EXPLORE_LOOK:$minMs,$maxMs';
+  static String setExploreMove(int minMs, int maxMs) =>
+      'SET_EXPLORE_MOVE:$minMs,$maxMs';
+  static String setExploreMood(String mood) => 'SET_EXPLORE_MOOD:$mood';
+  static String setExploreConfused(int chance) =>
+      'SET_EXPLORE_CONFUSED:$chance';
+  static String getExploreConfig() => 'GET_EXPLORE_CONFIG';
+
+  static ExploreConfig? parseExploreConfig(BleResponse response) {
+    if (response is! BleData) return null;
+    return ExploreConfig.fromDataPayload(response.payload);
   }
 }

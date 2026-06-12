@@ -8,6 +8,7 @@ import '../../design/colors.dart';
 import '../../design/decorations.dart';
 import '../../design/soft_companion_widgets.dart';
 import '../../providers.dart';
+import '../settings/explore_settings.dart';
 import 'dpad_widget.dart';
 
 class RemotePage extends ConsumerStatefulWidget {
@@ -44,7 +45,9 @@ class _RemotePageState extends ConsumerState<RemotePage> {
   }
 
   void _sendMotorCommand(String direction) {
-    ref.read(deviceRepositoryProvider).sendMotorCommand(direction, _speed.round());
+    ref
+        .read(deviceRepositoryProvider)
+        .sendMotorCommand(direction, _speed.round());
   }
 
   void _stopMotor() {
@@ -130,8 +133,10 @@ class _RemotePageState extends ConsumerState<RemotePage> {
                   speed: _speed,
                   onSpeedChanged: (v) => setState(() => _speed = v),
                   onSpeedPreset: (v) => setState(() => _speed = v),
-                  onForwardDown: () => _onDirectionDown(MotorDirections.forward),
-                  onBackwardDown: () => _onDirectionDown(MotorDirections.backward),
+                  onForwardDown: () =>
+                      _onDirectionDown(MotorDirections.forward),
+                  onBackwardDown: () =>
+                      _onDirectionDown(MotorDirections.backward),
                   onLeftDown: () => _onDirectionDown(MotorDirections.left),
                   onRightDown: () => _onDirectionDown(MotorDirections.right),
                   onDirectionUp: _onDirectionUp,
@@ -140,7 +145,8 @@ class _RemotePageState extends ConsumerState<RemotePage> {
                 const SizedBox(height: 14),
                 _ExploreCard(
                   enabled: isConnected,
-                  isExploreOn: ref.watch(connectionNotifierProvider).isExploreMode,
+                  isExploreOn:
+                      ref.watch(connectionNotifierProvider).isExploreMode,
                   onToggle: (on) => ref
                       .read(connectionNotifierProvider.notifier)
                       .toggleExplore(on),
@@ -431,7 +437,8 @@ class _MotionCard extends StatelessWidget {
               ignoring: !enabled,
               child: Container(
                 margin: const EdgeInsets.only(top: 2),
-                padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
                 decoration: AppDecorations.controllerWell,
                 child: Center(
                   child: DpadWidget(
@@ -565,47 +572,73 @@ class _ExploreCard extends StatelessWidget {
       title: '自由探索',
       subtitle: '让它自己溜达溜达，到处看看',
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 200),
-        opacity: enabled ? 1 : 0.42,
-        child: IgnorePointer(
-          ignoring: !enabled,
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isExploreOn ? '探索中…' : '待机中',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: isExploreOn
-                            ? AppColors.accent
-                            : AppColors.textPrimary,
-                      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AnimatedOpacity(
+            duration: const Duration(milliseconds: 200),
+            opacity: enabled ? 1 : 0.42,
+            child: IgnorePointer(
+              ignoring: !enabled,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isExploreOn ? '探索中…' : '待机中',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: isExploreOn
+                                ? AppColors.accent
+                                : AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          isExploreOn ? '它会自己走动和做表情哦' : '打开后它自己溜达',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textMuted,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      isExploreOn ? '它会自己走动和做表情哦' : '打开后它自己溜达',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textMuted,
-                        height: 1.45,
-                      ),
-                    ),
-                  ],
+                  ),
+                  const SizedBox(width: 16),
+                  _ExploreToggle(
+                    isOn: isExploreOn,
+                    onChanged: onToggle,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: TextButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const ExploreSettings(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.tune_rounded, size: 18),
+              label: const Text('调整探索参数'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.accent,
+                textStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(width: 16),
-              _ExploreToggle(
-                isOn: isExploreOn,
-                onChanged: onToggle,
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

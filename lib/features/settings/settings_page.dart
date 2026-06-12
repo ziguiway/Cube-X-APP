@@ -11,6 +11,7 @@ import '../../design/soft_companion_widgets.dart';
 import '../../domain/models/device_status.dart';
 import '../../providers.dart';
 import 'carousel_settings.dart';
+import 'explore_settings.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -56,6 +57,23 @@ class SettingsPage extends ConsumerWidget {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => const CarouselSettings(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              AppCard(
+                child: AppListTile(
+                  icon: Icons.explore_rounded,
+                  title: '探索模式',
+                  subtitle: '调整自由探索的速度、时间和表情',
+                  iconTint: AppColors.mint,
+                  iconBackground: AppColors.lavenderSoft,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const ExploreSettings(),
                       ),
                     );
                   },

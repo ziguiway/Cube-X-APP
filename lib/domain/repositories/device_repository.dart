@@ -3,6 +3,7 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import '../models/ble_response.dart';
 import '../models/carousel_config.dart';
 import '../models/device_status.dart';
+import '../models/explore_config.dart';
 import '../models/scanned_device.dart';
 import '../models/wifi_ap.dart';
 import '../models/wifi_status.dart';
@@ -50,4 +51,6 @@ abstract class DeviceRepository {
   Future<BleResponse> setExploreOn();
   Future<BleResponse> setExploreOff();
   Future<bool?> getExploreStatus();
+  Future<ExploreConfig?> getExploreConfig();
+  Future<BleResponse> applyExploreConfig(ExploreConfig config);
 }
