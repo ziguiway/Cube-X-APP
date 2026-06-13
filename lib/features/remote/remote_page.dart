@@ -10,6 +10,7 @@ import '../../design/soft_companion_widgets.dart';
 import '../../providers.dart';
 import '../settings/explore_settings.dart';
 import 'dpad_widget.dart';
+import 'draw_drive/draw_drive_page.dart';
 
 class RemotePage extends ConsumerStatefulWidget {
   const RemotePage({super.key});
@@ -141,6 +142,17 @@ class _RemotePageState extends ConsumerState<RemotePage> {
                   onRightDown: () => _onDirectionDown(MotorDirections.right),
                   onDirectionUp: _onDirectionUp,
                   onStop: _onEmergencyStop,
+                ),
+                const SizedBox(height: 14),
+                _DrawDriveCard(
+                  enabled: isConnected,
+                  onOpen: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const DrawDrivePage(),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 14),
                 _ExploreCard(
@@ -699,6 +711,73 @@ class _ExploreToggle extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DrawDriveCard extends StatelessWidget {
+  const _DrawDriveCard({
+    required this.enabled,
+    required this.onOpen,
+  });
+
+  final bool enabled;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return ScSoftCard(
+      title: '画线驾驶',
+      subtitle: '画一条路，它跟着走',
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 200),
+        opacity: enabled ? 1 : 0.42,
+        child: IgnorePointer(
+          ignoring: !enabled,
+          child: Column(
+            children: [
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '在画布上自由画路径',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    '支持实时跟笔和画完再走两种模式',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textMuted,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Center(
+                child: TextButton.icon(
+                  onPressed: onOpen,
+                  icon: const Icon(Icons.edit_road_rounded, size: 18),
+                  label: const Text('开始画'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.accent,
+                    textStyle: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

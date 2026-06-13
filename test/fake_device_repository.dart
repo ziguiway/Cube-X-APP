@@ -1,6 +1,7 @@
 import 'package:cube_x_app/domain/models/ble_response.dart';
 import 'package:cube_x_app/domain/models/carousel_config.dart';
 import 'package:cube_x_app/domain/models/device_status.dart';
+import 'package:cube_x_app/domain/models/explore_config.dart';
 import 'package:cube_x_app/domain/models/scanned_device.dart';
 import 'package:cube_x_app/domain/models/wifi_ap.dart';
 import 'package:cube_x_app/domain/models/wifi_status.dart';
@@ -117,4 +118,11 @@ class FakeDeviceRepository implements DeviceRepository {
 
   @override
   Future<bool?> getExploreStatus() async => false;
+
+  @override
+  Future<ExploreConfig?> getExploreConfig() async => null;
+
+  @override
+  Future<BleResponse> applyExploreConfig(ExploreConfig config) async =>
+      const BleOk();
 }
