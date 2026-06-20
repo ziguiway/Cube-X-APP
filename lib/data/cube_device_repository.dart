@@ -408,4 +408,22 @@ class CubeDeviceRepository implements DeviceRepository {
     }
     return last;
   }
+
+  @override
+  Future<int?> getBrightness() async {
+    if (!_ble.isConnected) return null;
+    final res = await _ble.sendCommand(
+      BleCommand.getBrightness(),
+      accept: (r) => r is BleData || r is BleFail,
+    );
+    return BleCommand.parseBrightness(res);
+  }
+
+  @override
+  Future<BleResponse> setBrightness(int percent) async {
+    return _ble.sendCommand(
+      BleCommand.setBrightness(percent),
+      accept: acceptOkOrFail,
+    );
+  }
 }

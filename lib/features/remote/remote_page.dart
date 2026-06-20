@@ -740,27 +740,24 @@ class _DrawDriveCard extends StatelessWidget {
           ignoring: !enabled,
           child: Column(
             children: [
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '在画布上自由画路径',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    '支持实时跟笔和画完再走两种模式',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textMuted,
-                      height: 1.45,
-                    ),
-                  ),
-                ],
+              const Text(
+                '在画布上自由画路径',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                '支持实时跟笔和画完再走两种模式',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textMuted,
+                  height: 1.45,
+                ),
               ),
               const SizedBox(height: 14),
               Center(

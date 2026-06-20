@@ -53,4 +53,7 @@ abstract class DeviceRepository {
   Future<bool?> getExploreStatus();
   Future<ExploreConfig?> getExploreConfig();
   Future<BleResponse> applyExploreConfig(ExploreConfig config);
+
+  Future<int?> getBrightness();
+  Future<BleResponse> setBrightness(int percent);
 }

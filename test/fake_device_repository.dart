@@ -125,4 +125,10 @@ class FakeDeviceRepository implements DeviceRepository {
   @override
   Future<BleResponse> applyExploreConfig(ExploreConfig config) async =>
       const BleOk();
+
+  @override
+  Future<int?> getBrightness() async => null;
+
+  @override
+  Future<BleResponse> setBrightness(int percent) async => const BleOk();
 }

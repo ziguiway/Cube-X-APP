@@ -95,4 +95,14 @@ class BleCommand {
     if (response is! BleData) return null;
     return ExploreConfig.fromDataPayload(response.payload);
   }
+
+  // --- Brightness commands ---
+
+  static String setBrightness(int percent) => 'SET_BRIGHTNESS:$percent';
+  static String getBrightness() => 'GET_BRIGHTNESS';
+
+  static int? parseBrightness(BleResponse response) {
+    if (response is! BleData) return null;
+    return int.tryParse(response.payload);
+  }
 }

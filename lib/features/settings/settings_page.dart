@@ -10,6 +10,7 @@ import '../../design/decorations.dart';
 import '../../design/soft_companion_widgets.dart';
 import '../../domain/models/device_status.dart';
 import '../../providers.dart';
+import 'brightness_settings.dart';
 import 'carousel_settings.dart';
 import 'explore_settings.dart';
 
@@ -57,6 +58,23 @@ class SettingsPage extends ConsumerWidget {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => const CarouselSettings(),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              AppCard(
+                child: AppListTile(
+                  icon: Icons.brightness_6_rounded,
+                  title: '屏幕亮度',
+                  subtitle: '调节 OLED 屏幕亮度',
+                  iconTint: AppColors.accent,
+                  iconBackground: AppColors.accentSoft,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const BrightnessSettings(),
                       ),
                     );
                   },
