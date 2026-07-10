@@ -9,6 +9,8 @@ import 'package:cube_x_app/domain/repositories/device_repository.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
 class FakeDeviceRepository implements DeviceRepository {
+  final switchedPages = <int>[];
+
   @override
   bool get isConnected => false;
 
@@ -22,7 +24,8 @@ class FakeDeviceRepository implements DeviceRepository {
   String? get connectedWifiSsid => null;
 
   @override
-  Stream<List<ScannedDevice>> scanDevices({Duration timeout = const Duration(seconds: 8)}) {
+  Stream<List<ScannedDevice>> scanDevices(
+      {Duration timeout = const Duration(seconds: 8)}) {
     return Stream.value(const []);
   }
 
@@ -78,7 +81,10 @@ class FakeDeviceRepository implements DeviceRepository {
   Future<BleResponse> factoryReset() async => const BleOk();
 
   @override
-  Future<BleResponse> switchPage(int pageId) async => const BleOk();
+  Future<BleResponse> switchPage(int pageId) async {
+    switchedPages.add(pageId);
+    return const BleOk();
+  }
 
   @override
   Future<BleResponse> sendMotorCommand(String direction, int speed) async =>

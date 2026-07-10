@@ -7,10 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import '../fake_device_repository.dart';
 
 void main() {
-  Widget wrapWithProviders(Widget child) {
+  Widget wrapWithProviders(Widget child, {FakeDeviceRepository? repository}) {
     return ProviderScope(
       overrides: [
-        deviceRepositoryProvider.overrideWithValue(FakeDeviceRepository()),
+        deviceRepositoryProvider.overrideWithValue(
+          repository ?? FakeDeviceRepository(),
+        ),
       ],
       child: MaterialApp(home: child),
     );
@@ -20,13 +22,37 @@ void main() {
     await tester.pumpWidget(
       wrapWithProviders(const RemotePage()),
     );
-    expect(find.text('电机控制'), findsOneWidget);
+    expect(find.text('跑多快'), findsOneWidget);
   });
 
   testWidgets('RemotePage shows page switcher', (tester) async {
     await tester.pumpWidget(
       wrapWithProviders(const RemotePage()),
     );
-    expect(find.text('页面切换'), findsOneWidget);
+    expect(find.text('换一换屏幕'), findsOneWidget);
+  });
+
+  testWidgets('RemotePage sends clock page id', (tester) async {
+    final repository = FakeDeviceRepository();
+    await tester.pumpWidget(
+      wrapWithProviders(const RemotePage(), repository: repository),
+    );
+
+    await tester.tap(find.text('时钟'));
+    await tester.pump();
+
+    expect(repository.switchedPages, contains(0));
+  });
+
+  testWidgets('RemotePage sends expression page id', (tester) async {
+    final repository = FakeDeviceRepository();
+    await tester.pumpWidget(
+      wrapWithProviders(const RemotePage(), repository: repository),
+    );
+
+    await tester.tap(find.text('表情'));
+    await tester.pump();
+
+    expect(repository.switchedPages, contains(4));
   });
 }

@@ -7,10 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import '../fake_device_repository.dart';
 
 void main() {
-  Widget wrapWithProviders(Widget child) {
+  Widget wrapWithProviders(Widget child, {FakeDeviceRepository? repository}) {
     return ProviderScope(
       overrides: [
-        deviceRepositoryProvider.overrideWithValue(FakeDeviceRepository()),
+        deviceRepositoryProvider.overrideWithValue(
+          repository ?? FakeDeviceRepository(),
+        ),
       ],
       child: MaterialApp(home: child),
     );
@@ -71,5 +73,16 @@ void main() {
       wrapWithProviders(const ExpressionPage()),
     );
     expect(find.byType(Scaffold), findsOneWidget);
+  });
+
+  testWidgets('ExpressionPage switches firmware to expression page on open',
+      (tester) async {
+    final repository = FakeDeviceRepository();
+    await tester.pumpWidget(
+      wrapWithProviders(const ExpressionPage(), repository: repository),
+    );
+    await tester.pump();
+
+    expect(repository.switchedPages, contains(4));
   });
 }

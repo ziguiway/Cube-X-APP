@@ -31,11 +31,11 @@ class _RemotePageState extends ConsumerState<RemotePage> {
   int _motorStopGeneration = 0;
 
   static const _pages = [
-    _PageOption(id: 0, label: '时钟', emoji: '🕐'),
-    _PageOption(id: 1, label: '加密', emoji: '₿'),
-    _PageOption(id: 2, label: '天气', emoji: '☁️'),
-    _PageOption(id: 3, label: '行情', emoji: '📈'),
-    _PageOption(id: 4, label: '表情', emoji: '😊'),
+    _PageOption(id: PageIds.time, label: '时钟', emoji: '🕐'),
+    _PageOption(id: PageIds.crypto, label: '加密', emoji: '₿'),
+    _PageOption(id: PageIds.weather, label: '天气', emoji: '☁️'),
+    _PageOption(id: PageIds.market, label: '行情', emoji: '📈'),
+    _PageOption(id: PageIds.expression, label: '表情', emoji: '😊'),
   ];
 
   @override
