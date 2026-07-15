@@ -30,6 +30,15 @@ void main() {
     expect(find.text('轮播配置'), findsOneWidget);
   });
 
+  testWidgets('SettingsPage shows Claude Code switch', (tester) async {
+    await tester.pumpWidget(
+      wrapWithProviders(const SettingsPage()),
+    );
+    await tester.pump();
+    expect(find.text('Claude Code'), findsOneWidget);
+    expect(find.byKey(const Key('claude-code-switch')), findsOneWidget);
+  });
+
   testWidgets('SettingsPage shows device info section', (tester) async {
     await tester.pumpWidget(
       wrapWithProviders(const SettingsPage()),
@@ -40,6 +49,11 @@ void main() {
   testWidgets('SettingsPage shows about section', (tester) async {
     await tester.pumpWidget(
       wrapWithProviders(const SettingsPage()),
+    );
+    await tester.scrollUntilVisible(
+      find.text('关于'),
+      300,
+      scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('关于'), findsOneWidget);
   });

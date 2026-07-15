@@ -56,4 +56,7 @@ abstract class DeviceRepository {
 
   Future<int?> getBrightness();
   Future<BleResponse> setBrightness(int percent);
+
+  Future<bool?> getClaudeCodeEnabled();
+  Future<BleResponse> setClaudeCodeEnabled(bool enabled);
 }

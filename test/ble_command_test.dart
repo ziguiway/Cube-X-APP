@@ -192,4 +192,25 @@ void main() {
     expect(DeviceStatus.placeholder.isPlaceholder, isTrue);
     expect(DeviceStatus.placeholder.pageLabel, contains('固件'));
   });
+
+  test('claude code switch commands', () {
+    expect(BleCommand.getClaudeCodeEnabled(), 'GET_CLAUDE_CODE');
+    expect(BleCommand.setClaudeCodeEnabled(true), 'SET_CLAUDE_CODE:ON');
+    expect(BleCommand.setClaudeCodeEnabled(false), 'SET_CLAUDE_CODE:OFF');
+  });
+
+  test('parse claude code switch state', () {
+    expect(
+      BleCommand.parseClaudeCodeEnabled(
+        BleCommand.parseResponse('DATA:on'),
+      ),
+      isTrue,
+    );
+    expect(
+      BleCommand.parseClaudeCodeEnabled(
+        BleCommand.parseResponse('DATA:off'),
+      ),
+      isFalse,
+    );
+  });
 }

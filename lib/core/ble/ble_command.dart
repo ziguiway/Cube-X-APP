@@ -105,4 +105,19 @@ class BleCommand {
     if (response is! BleData) return null;
     return int.tryParse(response.payload);
   }
+
+  // --- Claude Code commands ---
+
+  static String getClaudeCodeEnabled() => 'GET_CLAUDE_CODE';
+  static String setClaudeCodeEnabled(bool enabled) =>
+      'SET_CLAUDE_CODE:${enabled ? 'ON' : 'OFF'}';
+
+  static bool? parseClaudeCodeEnabled(BleResponse response) {
+    if (response is! BleData) return null;
+    return switch (response.payload.toLowerCase()) {
+      'on' => true,
+      'off' => false,
+      _ => null,
+    };
+  }
 }

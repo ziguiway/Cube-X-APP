@@ -426,4 +426,22 @@ class CubeDeviceRepository implements DeviceRepository {
       accept: acceptOkOrFail,
     );
   }
+
+  @override
+  Future<bool?> getClaudeCodeEnabled() async {
+    if (!_ble.isConnected) return null;
+    final res = await _ble.sendCommand(
+      BleCommand.getClaudeCodeEnabled(),
+      accept: acceptDataOrFail,
+    );
+    return BleCommand.parseClaudeCodeEnabled(res);
+  }
+
+  @override
+  Future<BleResponse> setClaudeCodeEnabled(bool enabled) {
+    return _ble.sendCommand(
+      BleCommand.setClaudeCodeEnabled(enabled),
+      accept: acceptOkOrFail,
+    );
+  }
 }

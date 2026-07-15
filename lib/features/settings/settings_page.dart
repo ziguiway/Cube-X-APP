@@ -12,6 +12,7 @@ import '../../domain/models/device_status.dart';
 import '../../providers.dart';
 import 'brightness_settings.dart';
 import 'carousel_settings.dart';
+import 'claude_code_toggle.dart';
 import 'explore_settings.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -46,6 +47,8 @@ class SettingsPage extends ConsumerWidget {
                   onTap: () => context.push('/wifi-setup'),
                 ),
               ),
+              const SizedBox(height: 12),
+              const ClaudeCodeToggle(),
               const SizedBox(height: 12),
               AppCard(
                 child: AppListTile(
@@ -219,8 +222,7 @@ class SettingsPage extends ConsumerWidget {
           MetricIconBadge(
             icon: icon,
             tint: active ? AppColors.primary : AppColors.textMuted,
-            background:
-                active ? AppColors.surfaceMuted : AppColors.background,
+            background: active ? AppColors.surfaceMuted : AppColors.background,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -380,7 +382,8 @@ class SettingsPage extends ConsumerWidget {
 }
 
 /// 连接状态变化时自动刷新；未连接时回退到握手缓存的 [DeviceStatus]。
-final _deviceStatusProvider = FutureProvider.autoDispose<DeviceStatus?>((ref) async {
+final _deviceStatusProvider =
+    FutureProvider.autoDispose<DeviceStatus?>((ref) async {
   ref.watch(connectionNotifierProvider.select((s) => s.linkPhase));
   final cached = ref.read(connectionNotifierProvider).deviceStatus;
   final repo = ref.read(deviceRepositoryProvider);
